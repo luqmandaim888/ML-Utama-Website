@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>Wedding Guest List · Development v21</title>
+<title>Wedding Guest List · Development RC3.11</title>
 <style>
 :root{
  --bg:#151a21;--panel:#202833;--panel2:#252f3b;--card:#202a35;--card2:#293542;
@@ -305,7 +305,7 @@ textarea{min-height:86px;resize:vertical}
   .print-floorplan-page .seat-count-line{font-size:6.5pt!important;color:#344454!important;white-space:nowrap!important}
   .print-floorplan-page .seat-guest-list{gap:0!important}
   .print-floorplan-page .seat-guest{border-color:#d8e0e7!important;padding:1mm 0!important}
-  .print-floorplan-page .seat-guest-name{font-size:6.3pt!important;line-height:1.15!important;color:#17212b!important}
+  .print-floorplan-page .seat-guest-name{font-size:10pt!important;line-height:1.15!important;color:#17212b!important}
   .print-floorplan-page .seat-empty{color:#64748b!important}
   .print-page-one .print-floor-main{grid-template-rows:repeat(2,minmax(0,1fr))!important;min-height:205mm!important}
   .print-page-two .print-floor-main{grid-template-rows:repeat(2,minmax(0,1fr))!important;min-height:235mm!important}
@@ -523,7 +523,7 @@ textarea{min-height:86px;resize:vertical}
  <div class="section-head table-arrangement-heading">
   <h2>Table Arrangement</h2>
   <div class="toolbar arrangement-toolbar">
-   <span class="small">21 Tables</span>
+   <span class="small" id="floorTableCount">21 Tables</span>
    <button type="button" class="btn secondary" id="cycleFloorView">Toggle View</button>
   </div>
  </div>
@@ -651,7 +651,7 @@ textarea{min-height:86px;resize:vertical}
   </div>
  </div>
 </section>
-<div class="footer">Revision 3.6 · Supabase-backed Add/Delete Tables · Based on Development v31 · Connected to the existing Supabase project · Save &amp; Exit commits staged changes.</div>
+<div class="footer">Revision 3.11 · Dynamic public floorplan layout and table count · Based on Development v31 · Connected to the existing Supabase project · Save &amp; Exit commits staged changes.</div>
 </div>
 <div id="modalRoot"></div>
 <div id="printRoot" aria-hidden="true"></div>
@@ -1190,9 +1190,22 @@ function publicTableCardHTML(n){
  </div>`;
 }
 function renderPublicFloorplan(){
- $('floorLeftPublic').innerHTML=LEFT_ROWS.flat().map(publicTableCardHTML).join('');
- $('floorRightPublic').innerHTML=RIGHT_ROWS.flat().map(publicTableCardHTML).join('');
- applyFloorView();
+  const renderPublicSide=(rows,side)=>{
+    const root=$(side==='left'?'floorLeftPublic':'floorRightPublic');
+    root.innerHTML=rows.flat().map(publicTableCardHTML).join('');
+    [...root.children].forEach((el,i)=>{
+      const slot=i%3;
+      el.style.gridColumn=String((side==='left'?1:5)+slot);
+      el.style.gridRow=String(Math.floor(i/3)+1);
+    });
+  };
+  renderPublicSide(LEFT_ROWS,'left');
+  renderPublicSide(RIGHT_ROWS,'right');
+  const center=document.querySelector('#publicSeatingWorkspace .floor-center');
+  if(center)center.style.gridRow=`1 / span ${Math.max(LEFT_ROWS.length,RIGHT_ROWS.length)}`;
+  const count=$('floorTableCount');
+  if(count)count.textContent=`${tables.length} Tables`;
+  applyFloorView();
 }
 function nextAvailableTableNumber(side){
  const all=[...LEFT_ROWS.flat(),...RIGHT_ROWS.flat()].filter(Boolean).map(Number);
@@ -1296,7 +1309,9 @@ function openDeleteTablesModal(){
  };
 }
 function renderSeating(){
- if(!isEditing())return;
+  if(!isEditing())return;
+  const count=$('floorTableCount');
+  if(count)count.textContent=`${tables.length} Tables`;
  const renderSide=(rows,side)=>{
   const root=$(side==='left'?'floorLeft':'floorRight');
   const addCard='<button type="button" class="add-table-card" data-open-add-table="'+side+'"><span class="add-table-plus">＋</span><span>Add Table</span></button>';
