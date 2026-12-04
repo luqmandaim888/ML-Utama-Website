@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>Wedding Guest List · Development RC3.11</title>
+<title>Wedding Guest List · Revision 3.15</title>
 <style>
 :root{
  --bg:#151a21;--panel:#202833;--panel2:#252f3b;--card:#202a35;--card2:#293542;
@@ -45,6 +45,19 @@ textarea{min-height:86px;resize:vertical}
 .btn.save{background:var(--green2);border-color:#477d64;color:#e6fff1}
 .btn.gold{background:var(--gold2);border-color:#8b7348;color:#fff3d7}
 .btn:disabled{opacity:.35;cursor:not-allowed;filter:none}
+.directory-feedback,.guest-search-feedback{color:var(--muted);margin:9px 0 0}
+.directory-feedback.error{color:#f0a1a5}
+.directory-feedback:empty,.guest-search-feedback:empty{margin:0}
+.directory-connection{margin-left:auto}
+#directoryStatusDot{flex-shrink:0}
+.guest-search-results:empty{display:none}
+#retryGuestDirectory{margin-top:8px}
+.guest-search-results{list-style:none;padding:0;margin:9px 0 0;display:grid;gap:6px}
+.guest-search-result{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#18212b}
+.guest-search-result strong{overflow-wrap:anywhere}
+.guest-search-result .btn{min-height:36px;margin-left:auto}
+.guest-search-table{color:#b9d5ee}
+.seat-table:focus{outline:3px solid #a6cdec;outline-offset:2px}
 .status{display:inline-flex;align-items:center;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:700;background:#3a3022;color:#e8c987;border:1px solid #655337}
 .status.clean{background:#213b31;color:#a9d9bd;border-color:#39654f}
 .statusline{font-size:11px;color:#a8d7b9;margin-top:7px}
@@ -83,47 +96,32 @@ textarea{min-height:86px;resize:vertical}
 .modal{position:fixed;inset:0;background:#080b10c9;display:grid;place-items:center;padding:18px;z-index:20}
 .modal-card{background:#222d38;border:1px solid #536170;border-radius:15px;padding:20px;max-width:560px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 24px 70px #0008}
 .modal-card h3{margin:0 0 8px;font-size:16px}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.change-summary-dialog{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;color:var(--text);background:var(--panel);border:1px solid #536170;border-radius:15px;box-shadow:0 24px 70px #0008;overflow:hidden}
+.change-summary-dialog::backdrop{background:#080b10c9}
+.change-summary-frame{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
+.change-summary-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.change-summary-header h2{font-size:17px}
+.change-summary-content{overflow:auto;overscroll-behavior:contain;display:grid;gap:12px;padding:14px 18px 18px;overflow-wrap:anywhere}
+.change-summary-section{padding:12px;border:1px solid var(--line);border-radius:10px;background:#19212a}
+.change-summary-section h3{margin:0;font-size:14px}
+.change-summary-section.warning-section{background:#342c20;border-color:#826b44;color:#f2dba7}
+.change-summary-count,.change-summary-meta{color:var(--muted);font-size:12px}
+.change-summary-count{white-space:nowrap;font-weight:600}
+.warning-section .change-summary-count,.warning-section .change-summary-meta{color:inherit}
+.change-summary-section p,.change-summary-empty{margin:6px 0 0}
+.change-summary-entries{list-style:none;margin:8px 0 0;padding:0}
+.change-summary-entries>li{padding:7px 0;border-bottom:1px solid var(--line)}
+.change-summary-entries>li:last-child{padding-bottom:0;border:0}
+.change-summary-meta{display:block}
+.change-summary-order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.change-summary-order ol,.change-summary-field-list{margin:4px 0 0;padding-inline-start:20px}
+@media(max-width:480px){.change-summary-header,.change-summary-content{padding-inline:12px}.change-summary-order{grid-template-columns:1fr}}
 .selection-hint{font-size:10px;color:var(--muted);margin-top:5px}
 #printRoot{display:none}
 @media(max-width:900px){.tables{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:580px){body{padding:12px 8px 28px}.hero{padding:20px 14px 18px}.eyebrow{font-size:9px;letter-spacing:.16em;margin-bottom:7px}h1{font-size:clamp(34px,10vw,54px);line-height:.98}.panel{padding:12px}.tables{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.table-card{padding:8px}.stats{gap:6px}.stat{padding:8px}.stat strong{font-size:19px}.unassigned-list{grid-template-columns:1fr}.section-head{align-items:flex-start}.toolbar{align-items:stretch}.toolbar>*{flex:1}.toolbar .spacer{display:none}}
 
-@media print{
- .print-floorplan-page .table-head-controls{display:none!important}
-}
 
-@media print{
- @page{size:A4 landscape;margin:0}
- html,body{width:297mm!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important;color:#17212b!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
- body>*:not(#printRoot){display:none!important}
- #printRoot,#printRoot *{visibility:visible}
- #printRoot{display:block!important;position:static!important;width:297mm!important;margin:0!important;padding:0!important;color:#17212b;font:9px/1.3 Montserrat,Arial,sans-serif}
- .print-page{display:block!important;width:297mm;height:210mm;min-height:210mm;max-height:210mm;overflow:hidden;box-sizing:border-box;page-break-after:always;break-after:page;background:#fff;padding:9mm}
- .print-page:last-child{page-break-after:auto;break-after:auto}
- .print-hero{text-align:center;border:1px solid #cbd3db;border-radius:8px;padding:5mm 4mm 3mm;margin-bottom:3mm;background:#f8fafc}
- .print-hero .hero{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
- .print-hero .eyebrow{font-size:8px;letter-spacing:.2em;color:#596777;margin:0 0 2mm}
- .print-hero h1{font:40px/1 "Pinyon Script",cursive;color:#17212b;margin:0 0 1mm;text-shadow:none}
- .print-hero .amp{font: .62em "Great Vibes",cursive;margin:0 .15em}
- .print-hero .sub{font-size:8px;color:#596777}
- .print-find{display:flex;align-items:center;justify-content:space-between;border:1px solid #cbd3db;border-radius:7px;padding:2.5mm 3mm;margin-bottom:3mm;background:#fff}
- .print-find h2,.print-heading{font-size:10px;font-weight:700;margin:0;color:#17212b}
- .print-find .directory-label{font-size:8px;color:#596777}
- .print-search{border:1px solid #cbd3db;border-radius:5px;padding:1.5mm 3mm;color:#6b7785;width:55%;font-size:8px}
- .print-arrangement-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 2mm}
- .print-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.2mm}
- .print-grid .table-card{background:#f8fafc!important;border:1px solid #c7d0d9!important;border-radius:5px;padding:2mm;box-shadow:none;break-inside:avoid;min-width:0}
- .print-grid .table-top{font-size:8px;color:#17212b}
- .print-grid .table-title{color:#17212b}
- .print-grid .seat-num,.print-grid .people-count{font-size:7px;color:#536171}
- .print-grid .guest{border-top:1px solid #dce2e8;padding:1.2mm 0 .8mm;gap:1mm}
- .print-grid .guest-name{font-size:7.2px;line-height:1.2;color:#17212b;font-weight:600;overflow-wrap:anywhere}
- .print-grid .tags{margin-top:.5mm;gap:1mm}
- .print-grid .tag{font-size:6px;padding:.3mm 1.2mm}
- .print-grid .tag.vip{background:#dce9f5!important;color:#23486b!important}
- .print-grid .bar,.print-grid .table-actions,.print-grid .guest-tools,.print-grid .pick-wrap,.print-grid .tag.new,.print-grid .tag.child,.print-grid .tag.elderly,.print-grid .tag.duplicate{display:none!important}
- .print-page-title{font-size:9px;color:#647181;text-align:right;margin:0 0 2mm}
-}
 
 /* Development v1: seating arrangement workspace */
 .admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
@@ -137,6 +135,10 @@ textarea{min-height:86px;resize:vertical}
 .seating-right-column{min-width:0;display:grid;gap:10px;position:sticky;top:12px;align-self:start;height:max-content}
 .seating-actions{display:flex;gap:7px;flex-wrap:wrap}
 .seating-actions .btn{flex:1}
+.seating-move-controls{display:grid;gap:8px;margin:12px 0}
+.seating-move-controls select,.seating-move-controls .btn{min-height:40px}
+.seating-move-status{margin:0;overflow-wrap:anywhere}
+.seating-move-status:empty{display:none}
 .floorplan{background:linear-gradient(160deg,#1a242e,#151d26);border:1px solid #3b4957;border-radius:15px;padding:14px;min-width:0}
 .floorplan-top{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .floor-feature{border:1px solid #536170;background:#273442;color:#dce6ef;border-radius:8px;padding:7px 12px;font-size:10px;font-weight:700;text-align:center}
@@ -144,14 +146,7 @@ textarea{min-height:86px;resize:vertical}
 .floor-feature.dance{background:#293c4c;border-style:dashed;min-width:28%}
 .floor-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 30px repeat(3,minmax(0,1fr));column-gap:8px;row-gap:18px;align-items:stretch}
 .floor-side{display:contents}
-#floorLeft>:nth-child(1),#floorLeftPublic>:nth-child(1){grid-column:1}#floorLeft>:nth-child(2),#floorLeftPublic>:nth-child(2){grid-column:2}#floorLeft>:nth-child(3),#floorLeftPublic>:nth-child(3){grid-column:3}#floorLeft>:nth-child(4),#floorLeftPublic>:nth-child(4){grid-column:1}#floorLeft>:nth-child(5),#floorLeftPublic>:nth-child(5){grid-column:2}#floorLeft>:nth-child(6),#floorLeftPublic>:nth-child(6){grid-column:3}#floorLeft>:nth-child(7),#floorLeftPublic>:nth-child(7){grid-column:1}#floorLeft>:nth-child(8),#floorLeftPublic>:nth-child(8){grid-column:2}#floorLeft>:nth-child(9),#floorLeftPublic>:nth-child(9){grid-column:3}#floorLeft>:nth-child(10),#floorLeftPublic>:nth-child(10){grid-column:1}#floorLeft>:nth-child(11),#floorLeftPublic>:nth-child(11){grid-column:2}#floorLeft>:nth-child(12),#floorLeftPublic>:nth-child(12){grid-column:3}
-#floorRight>:nth-child(1),#floorRightPublic>:nth-child(1){grid-column:5}#floorRight>:nth-child(2),#floorRightPublic>:nth-child(2){grid-column:6}#floorRight>:nth-child(3),#floorRightPublic>:nth-child(3){grid-column:7}#floorRight>:nth-child(4),#floorRightPublic>:nth-child(4){grid-column:5}#floorRight>:nth-child(5),#floorRightPublic>:nth-child(5){grid-column:6}#floorRight>:nth-child(6),#floorRightPublic>:nth-child(6){grid-column:7}#floorRight>:nth-child(7),#floorRightPublic>:nth-child(7){grid-column:5}#floorRight>:nth-child(8),#floorRightPublic>:nth-child(8){grid-column:6}#floorRight>:nth-child(9),#floorRightPublic>:nth-child(9){grid-column:7}#floorRight>:nth-child(10),#floorRightPublic>:nth-child(10){grid-column:5}#floorRight>:nth-child(11),#floorRightPublic>:nth-child(11){grid-column:6}#floorRight>:nth-child(12),#floorRightPublic>:nth-child(12){grid-column:7}
-
-#floorLeft>:nth-child(-n+3),#floorRight>:nth-child(-n+3),#floorLeftPublic>:nth-child(-n+3),#floorRight>:nth-child(-n+3){grid-row:1}
-#floorLeft>:nth-child(n+4):nth-child(-n+6),#floorRight>:nth-child(n+4):nth-child(-n+6),#floorLeftPublic>:nth-child(n+4):nth-child(-n+6),#floorRight>:nth-child(n+4):nth-child(-n+6){grid-row:2}
-#floorLeft>:nth-child(n+7):nth-child(-n+9),#floorRight>:nth-child(n+7):nth-child(-n+9),#floorLeftPublic>:nth-child(n+7):nth-child(-n+9),#floorRight>:nth-child(n+7):nth-child(-n+9){grid-row:3}
-#floorLeft>:nth-child(n+10):nth-child(-n+12),#floorRight>:nth-child(n+10):nth-child(-n+12),#floorLeftPublic>:nth-child(n+10):nth-child(-n+12),#floorRight>:nth-child(n+10):nth-child(-n+12){grid-row:4}
-.floor-side{display:contents}
+.floor-side>*{grid-column:var(--full-floor-column)}
 .floor-center{grid-column:4;grid-row:1 / span 4;display:flex;align-items:stretch;justify-content:center;min-height:100%}
 .red-carpet{width:100%;min-height:100%;border-radius:8px;background:linear-gradient(90deg,#632e36,#8d4149,#632e36);border:1px solid #a65c64;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:none;color:#f6dfe1;font-size:9px;font-weight:800;letter-spacing:.12em;padding:6px 2px}
 .seat-table{width:100%;box-sizing:border-box;background:linear-gradient(160deg,#263441,#202b36);border:1px solid #465565;border-radius:10px;padding:7px;min-width:0;min-height:130px;transition:border-color .15s,background .15s,transform .15s;position:relative}
@@ -178,10 +173,15 @@ textarea{min-height:86px;resize:vertical}
 .seating-unassigned .section-head{align-items:center;gap:8px;flex-wrap:wrap}
 .seating-unassigned .seating-actions{display:flex;gap:6px;flex-wrap:wrap}
 
-.seat-guest-name{font-size:9px;font-weight:600;min-width:0;flex:1;overflow-wrap:anywhere;cursor:pointer}
-.seat-guest-name:hover{color:#b8d8f2;text-decoration:underline}
+.seat-guest-name{font-size:9px;font-weight:600;min-width:0;flex:1;overflow-wrap:anywhere}
+button.seat-guest-name{padding:0;border:0;border-radius:2px;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+button.seat-guest-name:hover{color:#b8d8f2;text-decoration:underline}
+button.seat-guest-name[aria-expanded="true"]{background:#354f66;color:#e0f0ff;box-shadow:0 0 0 2px #354f66}
+button.seat-guest-name:focus-visible,.seat-pick:focus-visible{outline:2px solid #b8d8f2;outline-offset:2px}
 .seat-guest .guest-drag-handle{font-size:14px;flex:0 0 auto}
 .seat-guest.selected{background:#30465a;border-radius:5px;padding-left:3px;padding-right:2px}
+.seat-guest.drop-before{box-shadow:0 -2px 0 #a6cdec}
+.seat-guest.drop-after{box-shadow:0 2px 0 #a6cdec}
 .seat-empty{font-size:9px;color:#778695;padding:6px 0}
 .floor-bottom{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-top:12px;flex-wrap:wrap}
 .floor-entrance{background:#35483f;border:1px solid #5d8a70;color:#d6f0df}
@@ -229,173 +229,48 @@ textarea{min-height:86px;resize:vertical}
  .public-floorplan .seat-guest-name{cursor:default;text-decoration:none}
  .seat-count-line{font-size:9px;color:#b8c5d0;margin:1px 0 5px;white-space:nowrap}
  .seat-count-line strong{font-weight:800}
- @media print{
-  @page{size:A3 landscape;margin:8mm}
-  #printRoot{width:100%!important;padding:0!important}
-  .print-floorplan-page{width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:#fff;padding:5mm;color:#17212b}
-  .print-floorplan-page .floorplan{background:#fff!important;border:0!important;padding:0!important}
-  .print-floorplan-page .floor-feature{background:#e8edf2!important;color:#17212b!important;border-color:#9eabb8!important}
-  .print-floorplan-page .floor-feature.stage{background:#dce5ee!important}
-  .print-floorplan-page .red-carpet{background:#8d4149!important;color:#fff!important;border-color:#632e36!important}
-  .print-floorplan-page .seat-table{background:#f8fafc!important;border-color:#aebbc7!important;color:#17212b!important;min-height:0!important;padding:2.2mm!important}
-  .print-floorplan-page .seat-table-title{color:#17212b!important;font-size:8pt!important}
-  .print-floorplan-page .seat-count-line{font-size:6.5pt!important;color:#344454!important}
-  .print-floorplan-page .seat-guest-list{gap:0!important}
-  .print-floorplan-page .seat-guest{border-color:#d8e0e7!important;padding:1mm 0!important}
-  .print-floorplan-page .seat-guest-name{font-size:6.2pt!important;line-height:1.15!important;color:#17212b!important}
-  .print-floorplan-page .seat-table-actions,.print-floorplan-page .seat-pick,.print-floorplan-page .table-drag-handle,.print-floorplan-page .guest-drag-handle,.print-floorplan-page .seating-warning{display:none!important}
-  .print-floorplan-page .floor-main{column-gap:4mm!important;row-gap:3mm!important;grid-template-columns:repeat(3,minmax(0,1fr)) 8mm repeat(3,minmax(0,1fr))!important}
- }
+ .public-directory-table{min-height:62px}
+ .public-directory-table .seat-count-line{white-space:normal}
+ .public-directory-table .seat-guest-name{font-size:11px}
 @media(max-width:980px){.seating-layout{grid-template-columns:1fr}.seating-right-column{position:static}.seating-sidepanel{position:static}.floor-main{grid-template-columns:repeat(3,minmax(0,1fr)) 24px repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.floorplan{padding:7px}.floor-main{grid-template-columns:repeat(3,minmax(0,1fr)) 18px repeat(3,minmax(0,1fr));gap:4px}.floor-side{column-gap:4px;row-gap:12px}.seat-table{padding:5px;min-height:120px}.seat-table-title{font-size:9px}.seat-count{font-size:8px}.seat-guest-name{font-size:8px}.floor-feature{font-size:8px;padding:6px}.red-carpet{font-size:7px}}
-
-
- @media print{
-  @page{size:A3 landscape;margin:7mm}
-  /* Full List PDF: use the entire A3 landscape printable area. */
-  .print-floorplan-page:not(.print-side-page){
-    width:406mm!important;
-    max-width:406mm!important;
-    min-width:406mm!important;
-    margin:0!important;
-    padding:2mm 3mm!important;
-    box-sizing:border-box!important;
-  }
-  .print-floorplan-page:not(.print-side-page) .floorplan{
-    display:block!important;
-    width:100%!important;
-    max-width:100%!important;
-    min-width:0!important;
-    margin:0!important;
-    padding:0!important;
-    box-sizing:border-box!important;
-  }
-  .print-floorplan-page:not(.print-side-page) .print-floor-main{
-    display:grid!important;
-    width:100%!important;
-    max-width:100%!important;
-    min-width:0!important;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 8mm minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;
-    column-gap:3mm!important;
-    box-sizing:border-box!important;
-  }
-  .print-floorplan-page:not(.print-side-page) .floorplan-top,
-  .print-floorplan-page:not(.print-side-page) .floor-feature.dance{
-    width:100%!important;
-    max-width:100%!important;
-    box-sizing:border-box!important;
-  }
-  html,body{width:420mm!important;height:auto!important;margin:0!important;padding:0!important}
-  #printRoot{display:block!important;width:100%!important;padding:0!important;margin:0!important}
-  .print-floorplan-page{display:block!important;width:100%;height:282mm;box-sizing:border-box;overflow:hidden;background:#fff;color:#17212b;padding:2mm 3mm;break-after:page;page-break-after:always}
-  .print-floorplan-page:last-child{break-after:auto;page-break-after:auto}
-  .print-floorplan-page .hero{display:block!important;background:#fff!important;color:#17212b!important;padding:0 0 5mm!important;margin:0 0 7mm!important;text-align:center!important;border-bottom:1px solid #cbd3db!important}
-  .print-floorplan-page .hero .eyebrow,.print-floorplan-page .hero .sub{color:#344454!important}
-  .print-floorplan-page .hero h1{color:#17212b!important;font-size:25pt!important;margin:0!important}
-  .print-floorplan-page .print-heading{font-size:15pt;color:#17212b;text-align:center;margin:0 0 5mm}
-  .print-floorplan-page .floorplan{background:#fff!important;border:0!important;padding:0!important;margin:0!important}
-  .print-floorplan-page .floorplan-top{margin:0 0 3mm!important}
-  .print-floorplan-page .floor-feature{background:#e8edf2!important;color:#17212b!important;border-color:#9eabb8!important}
-  .print-floorplan-page .floor-feature.stage{background:#dce5ee!important;min-width:38%!important;padding:3mm!important}
-  .print-floorplan-page .floor-feature.dance{padding:2.5mm!important;margin-bottom:4mm!important}
-  .print-floorplan-page .red-carpet{background:#8d4149!important;color:#fff!important;border-color:#632e36!important;width:100%!important}
-  .print-floorplan-page .print-floor-main{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) 8mm repeat(3,minmax(0,1fr))!important;column-gap:3mm!important;row-gap:3mm!important;align-items:stretch!important}
-  .print-floorplan-page .seat-table{background:#f8fafc!important;border:1px solid #aebbc7!important;color:#17212b!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;padding:2mm!important}
-  .print-floorplan-page .seat-table-title{color:#17212b!important;font-size:8pt!important}
-  .print-floorplan-page .seat-count-line{font-size:6.5pt!important;color:#344454!important;white-space:nowrap!important}
-  .print-floorplan-page .seat-guest-list{gap:0!important}
-  .print-floorplan-page .seat-guest{border-color:#d8e0e7!important;padding:1mm 0!important}
-  .print-floorplan-page .seat-guest-name{font-size:10pt!important;line-height:1.15!important;color:#17212b!important}
-  .print-floorplan-page .seat-empty{color:#64748b!important}
-  .print-page-one .print-floor-main{grid-template-rows:repeat(2,minmax(0,1fr))!important;min-height:205mm!important}
-  .print-page-two .print-floor-main{grid-template-rows:repeat(2,minmax(0,1fr))!important;min-height:235mm!important}
-  .print-page-one .seat-table,.print-page-two .seat-table{height:100%!important;min-height:0!important}
- }
-
- @media print{
-  .print-floorplan-page{
-   height:282mm!important;
-   overflow:visible!important;
-   break-after:page!important;
-   page-break-after:always!important;
-  }
-  .print-floorplan-page:last-child{
-   break-after:auto!important;
-   page-break-after:auto!important;
-  }
-  .print-floorplan-page .print-floor-main{
-   display:grid!important;
-   grid-template-columns:repeat(3,minmax(0,1fr)) 8mm repeat(3,minmax(0,1fr))!important;
-   grid-template-rows:repeat(2,minmax(0,1fr))!important;
-   align-items:stretch!important;
-   min-height:0!important;
-   height:205mm!important;
-   overflow:visible!important;
-  }
-  .print-page-two .print-floor-main{
-   height:245mm!important;
-  }
-  .print-floorplan-page .seat-table{
-   height:auto!important;
-   min-height:0!important;
-   overflow:visible!important;
-   align-self:stretch!important;
-   box-sizing:border-box!important;
-  }
-  .print-floorplan-page .seat-guest-list,
-  .print-floorplan-page .seat-guest{
-   overflow:visible!important;
-   min-height:0!important;
-  }
-  .print-floorplan-page .seat-guest-name{
-   display:block!important;
-   overflow:visible!important;
-   white-space:normal!important;
-   overflow-wrap:anywhere!important;
-  }
-  .print-floorplan-page .floor-center{
-   min-height:100%!important;
-   height:100%!important;
-  }
-  .print-floorplan-page .red-carpet{
-   min-height:100%!important;
-   height:100%!important;
-  }
- }
-
-
-@page side-pdf{size:A4 portrait;margin:7mm}
-@media print{
- html,body{width:210mm!important;height:auto!important;margin:0!important;padding:0!important}
- #printRoot{width:196mm!important;max-width:196mm!important;margin:0 auto!important}
- .print-side-page{page:side-pdf!important;width:196mm!important;height:283mm!important;min-height:283mm!important;max-height:283mm!important;box-sizing:border-box!important;overflow:hidden!important;padding:2mm 3mm!important;break-after:page!important;page-break-after:always!important}
- .print-side-page:last-child{break-after:auto!important;page-break-after:auto!important}
- .print-side-page .hero{display:block!important;background:#fff!important;color:#17212b!important;padding:0 0 4mm!important;margin:0 0 5mm!important;text-align:center!important;border-bottom:1px solid #cbd3db!important}
- .print-side-page .hero .eyebrow,.print-side-page .hero .sub{color:#344454!important}
- .print-side-page .hero h1{color:#17212b!important;font-size:22pt!important;margin:0!important}
- .print-side-page .print-heading{font-size:12pt!important;color:#17212b!important;text-align:center!important;margin:0 0 4mm!important}
- .print-side-page .floorplan{background:#fff!important;border:0!important;padding:0!important;margin:0!important}
- .print-side-page .floorplan-top{margin:0 0 3mm!important}
- .print-side-page .floor-feature{background:#e8edf2!important;color:#17212b!important;border-color:#9eabb8!important}
- .print-side-page .floor-feature.stage{background:#dce5ee!important;min-width:38%!important;padding:2.5mm!important}
- .print-side-page .floor-feature.dance{padding:2mm!important;margin-bottom:3mm!important}
- .print-side-page .side-print-main{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) 7mm!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;column-gap:2.5mm!important;row-gap:3mm!important;align-items:stretch!important;height:190mm!important;min-height:190mm!important}
- .print-side-page.right-side .side-print-main{grid-template-columns:7mm repeat(3,minmax(0,1fr))!important}
- .print-side-page .seat-table{background:#f8fafc!important;border:1px solid #aebbc7!important;color:#17212b!important;min-width:0!important;min-height:0!important;height:100%!important;box-sizing:border-box!important;padding:2mm!important;overflow:visible!important;align-self:stretch!important}
- .print-side-page .seat-table-title{color:#17212b!important;font-size:8pt!important}
- .print-side-page .seat-count-line{font-size:6.2pt!important;color:#344454!important;white-space:nowrap!important}
- .print-side-page .seat-guest-list{gap:0!important;overflow:visible!important}
- .print-side-page .seat-guest{border-color:#d8e0e7!important;padding:.8mm 0!important;overflow:visible!important}
- .print-side-page .seat-guest-name{font-size:6pt!important;line-height:1.12!important;color:#17212b!important;display:block!important;white-space:normal!important;overflow-wrap:anywhere!important}
- .print-side-page .seat-empty{color:#64748b!important}
- .print-side-page .red-carpet{background:#8d4149!important;color:#fff!important;border-color:#632e36!important;width:100%!important;min-height:100%!important;height:100%!important}
- .print-side-page .floor-center{min-height:100%!important;height:100%!important}
- .print-side-page .seat-table-actions,.print-side-page .seat-pick,.print-side-page .table-drag-handle,.print-side-page .guest-drag-handle,.print-side-page .seating-warning,.print-side-page .floor-legend{display:none!important}
+@media(max-width:620px){
+ #publicSeatingWorkspace{overflow-x:auto}
+ .public-floorplan:not(.view-left):not(.view-right){min-width:560px}
+ .public-directory-table .seat-table-title{font-size:11px}
 }
 
-.sidebar-status-group{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;gap:8px;margin-bottom:0;text-align:center}
-.sidebar-status-group .status{justify-self:center;text-align:center;max-width:100%}
-.seating-right-column{position:sticky;top:12px;align-self:start;height:max-content}
+
+@page{size:A3 landscape;margin:7mm}
+@media print{
+ html,body{margin:0;padding:0;background:#fff;color:#17212b;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body>*:not(#printRoot){display:none!important}
+ #printRoot{display:block;margin:0;font:9pt/1.3 Montserrat,Arial,sans-serif}
+ .print-floorplan-page{width:100%;color:#17212b;padding:2mm 3mm;break-after:page}
+ .print-floorplan-page:last-child{break-after:auto}
+ .print-floorplan-page .hero{margin:0;padding:0 0 4mm;border:0;border-bottom:1px solid #cbd3db;border-radius:0;background:#fff;box-shadow:none;text-align:center}
+ .print-floorplan-page .hero .eyebrow{color:#344454}
+ .print-floorplan-page .hero h1{margin:0;color:#17212b;font-size:30pt;text-shadow:none}
+ .print-heading{margin:4mm 0;color:#17212b;font-size:13pt;text-align:center}
+ .print-floorplan-page .floorplan{background:#fff;border:0;padding:0;margin:0}
+ .print-floorplan-page .floorplan-top{margin:0 0 3mm}
+ .print-floorplan-page .floor-feature{background:#e8edf2;color:#17212b;border-color:#9eabb8;padding:2.5mm}
+ .print-floorplan-page .floor-feature.stage{background:#dce5ee;min-width:38%}
+ .print-floorplan-page .floor-main{grid-template-columns:repeat(3,minmax(0,1fr)) 8mm repeat(3,minmax(0,1fr));grid-template-rows:repeat(var(--print-rows),minmax(80mm,auto));gap:3mm}
+ .print-side-page .floor-main{grid-template-columns:repeat(3,minmax(0,1fr)) 7mm}
+ .print-side-page.right-side .floor-main{grid-template-columns:7mm repeat(3,minmax(0,1fr))}
+ .print-floorplan-page .floor-center,.print-floorplan-page .red-carpet{min-height:0}
+ .print-floorplan-page .red-carpet{background:#8d4149;color:#fff;border-color:#632e36}
+ .print-floorplan-page .seat-table{min-height:0;min-width:0;padding:2mm;background:#f8fafc;color:#17212b;border:1px solid #aebbc7;box-shadow:none;break-inside:avoid}
+ .print-floorplan-page .seat-table-title{color:#17212b;font-size:9pt}
+ .print-floorplan-page .seat-count-line{color:#344454;font-size:7pt}
+ .print-floorplan-page .seat-guest-list{gap:0}
+ .print-floorplan-page .seat-guest{border-color:#d8e0e7;padding:.8mm 0}
+ .print-floorplan-page .seat-guest-name{display:block;color:#17212b;font-size:10pt;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+ .print-side-page .seat-guest-name{font-size:8pt}
+ .print-floorplan-page .seat-empty{color:#64748b}
+}
+
 @media(max-width:980px){.seating-right-column{position:static}}
 
 
@@ -417,18 +292,7 @@ textarea{min-height:86px;resize:vertical}
 .floorplan.view-right #floorLeft,.public-floorplan.view-right #floorLeftPublic{display:none}
 .floorplan.view-left .floor-center,.public-floorplan.view-left .floor-center{grid-column:4}
 .floorplan.view-right .floor-center,.public-floorplan.view-right .floor-center{grid-column:1}
-.floorplan.view-right #floorRight>:nth-child(1),.public-floorplan.view-right #floorRightPublic>:nth-child(1){grid-column:2}
-.floorplan.view-right #floorRight>:nth-child(2),.public-floorplan.view-right #floorRightPublic>:nth-child(2){grid-column:3}
-.floorplan.view-right #floorRight>:nth-child(3),.public-floorplan.view-right #floorRightPublic>:nth-child(3){grid-column:4}
-.floorplan.view-right #floorRight>:nth-child(4),.public-floorplan.view-right #floorRightPublic>:nth-child(4){grid-column:2}
-.floorplan.view-right #floorRight>:nth-child(5),.public-floorplan.view-right #floorRightPublic>:nth-child(5){grid-column:3}
-.floorplan.view-right #floorRight>:nth-child(6),.public-floorplan.view-right #floorRightPublic>:nth-child(6){grid-column:4}
-.floorplan.view-right #floorRight>:nth-child(7),.public-floorplan.view-right #floorRightPublic>:nth-child(7){grid-column:2}
-.floorplan.view-right #floorRight>:nth-child(8),.public-floorplan.view-right #floorRightPublic>:nth-child(8){grid-column:3}
-.floorplan.view-right #floorRight>:nth-child(9),.public-floorplan.view-right #floorRightPublic>:nth-child(9){grid-column:4}
-.floorplan.view-right #floorRight>:nth-child(10),.public-floorplan.view-right #floorRightPublic>:nth-child(10){grid-column:2}
-.floorplan.view-right #floorRight>:nth-child(11),.public-floorplan.view-right #floorRightPublic>:nth-child(11){grid-column:3}
-.floorplan.view-right #floorRight>:nth-child(12),.public-floorplan.view-right #floorRightPublic>:nth-child(12){grid-column:4}
+.floorplan.view-right .floor-side>*{grid-column:var(--right-floor-column)}
 .floorplan.view-left .floor-feature.stage,.floorplan.view-right .floor-feature.stage,
 .public-floorplan.view-left .floor-feature.stage,.public-floorplan.view-right .floor-feature.stage{min-width:65%}
 .floorplan.view-left .floor-feature.dance,.floorplan.view-right .floor-feature.dance,
@@ -464,7 +328,12 @@ textarea{min-height:86px;resize:vertical}
 #seatingWorkspace.sidebar-is-hidden .sidebar-floor-controls{display:none}
 #seatingWorkspace.admin-editing .arrangement-toolbar #cycleFloorView{display:none}
 @media(max-width:980px){
- .seating-right-column{position:sticky;top:8px}
+ .seating-right-column.has-guest-tools{position:sticky;top:auto;bottom:0;z-index:3;max-height:55dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+}
+@media(max-width:620px){
+ #seatingWorkspace .seat-guest{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px}
+ #seatingWorkspace .seat-guest>.seat-guest-name{grid-column:1 / -1;grid-row:2}
+ #seatingWorkspace .seat-guest>.guest-drag-handle{grid-column:2;grid-row:1;padding-inline:1px}
 }
 @media(max-width:360px){
  .sidebar-floor-controls{gap:6px}
@@ -504,14 +373,25 @@ textarea{min-height:86px;resize:vertical}
 .delete-table-option.is-locked input.delete-table-checkbox{cursor:not-allowed;pointer-events:none}
 .delete-table-option.is-locked:has(input:checked){border-color:var(--line,#465563);background:transparent}
 </style>
+<style id="printPageFormat"></style>
 </head>
 <body>
 <div class="app">
 <header class="hero"><div class="eyebrow">The Wedding Celebration of</div><h1><span class="hero-word">Luqman</span><span class="amp">&amp;</span><span class="hero-word">Nadia</span></h1><div class="sub">Find your name and view your table allocation.</div></header>
 
-<section class="panel">
- <div class="section-head"><h2>Find Your Name</h2><span class="small directory-label">Guest directory <span id="directoryStatusDot" class="directory-dot loading" role="status" aria-label="Loading guest directory" title="Loading guest directory"></span></span></div>
- <input id="search" placeholder="Search guest name…" autocomplete="off">
+<section class="panel" aria-labelledby="guestSearchHeading">
+ <div class="section-head">
+  <h2 id="guestSearchHeading">Find Your Name</h2>
+  <span class="directory-label directory-connection small" role="status">
+   <span id="directoryStatusDot" class="directory-dot loading" aria-hidden="true"></span>
+   <span id="directoryConnectionLabel">Checking database…</span>
+  </span>
+ </div>
+ <input id="search" type="search" aria-labelledby="guestSearchHeading" aria-controls="guestSearchResults" placeholder="Search guest name…" autocomplete="off" spellcheck="false">
+ <p id="directoryFeedback" class="directory-feedback"></p>
+ <button id="retryGuestDirectory" type="button" class="btn secondary hidden">Retry loading directory</button>
+ <p id="guestSearchFeedback" class="guest-search-feedback" role="status"></p>
+ <ul id="guestSearchResults" class="guest-search-results" aria-label="Guest matches"></ul>
  <div id="summaryStats" class="stats">
   <div class="stat"><strong id="totalPeople">0</strong><span>Total people</span></div>
   <div class="stat"><strong id="totalSeats">0</strong><span>Seats occupied</span></div>
@@ -519,7 +399,7 @@ textarea{min-height:86px;resize:vertical}
  </div>
 </section>
 
-<section class="panel">
+<section class="panel" id="tableArrangementPanel">
  <div class="section-head table-arrangement-heading">
   <h2>Table Arrangement</h2>
   <div class="toolbar arrangement-toolbar">
@@ -530,15 +410,13 @@ textarea{min-height:86px;resize:vertical}
  <div id="tableToolbar" class="toolbar hidden" style="justify-content:flex-end;margin:-2px 0 12px"></div>
  <div id="seatingWorkspace">
   <div class="seating-selection-bar">
-   <div class="seating-instructions">Drag guest handles to move guests. Drag table handles to swap assignments.</div>
-
+   <div class="seating-instructions">Drag a guest handle above or below a name to change the order, or onto another table to move guests.</div>
   </div>
   <div class="sidebar-reopen-row">
    <div class="sidebar-hidden-statuses" id="sidebarHiddenStatuses">
-    <span class="status clean" id="seatingSelectionStatusHidden">No guests selected</span>
     <span class="status clean" id="sessionStatusHidden">No changes</span>
    </div>
-   <button type="button" class="btn secondary sidebar-reopen" id="showDetailsSidebar" aria-expanded="false">Show Guest Details</button>
+   <button type="button" class="btn secondary sidebar-reopen" id="showDetailsSidebar" aria-controls="seatingSidebar" aria-expanded="false">Show Sidebar</button>
   </div>
   <div class="seating-layout" id="seatingLayout">
    <div>
@@ -551,12 +429,28 @@ textarea{min-height:86px;resize:vertical}
       <div class="floor-center"><div class="red-carpet">RED CARPET</div></div>
       <div class="floor-side" id="floorRight"></div>
      </div>
-     <div class="floor-legend"><span>⋮⋮ Table grip = swap entire table assignments</span><span>⠿ Guest grip = move selected guests</span><span>11–25 seats = temporary warning</span></div>
+      <div class="floor-legend"><span>⋮⋮ Table grip = swap entire table assignments</span><span>⠿ Guest grip = move selected guests</span><span>Resolve capacity warnings before saving</span></div>
     </div>
-    <div class="seating-unassigned"><div class="section-head"><h3 style="margin:0">Unassigned Guests</h3><div class="seating-actions"><button type="button" class="btn secondary" id="selectAllSeatingUnassigned" disabled>Select All</button><button type="button" class="btn danger" id="deleteUnassignedSelectedBtn" disabled>Delete Selected</button></div></div><div class="small" id="seatingUnassignedCount">0 guests</div><div class="seating-unassigned-list" id="seatingUnassignedList"></div></div>
+    <div class="seating-unassigned"><div class="section-head"><h3 style="margin:0">Unassigned Guests</h3><div class="seating-actions"><button type="button" class="btn secondary" id="selectAllSeatingUnassigned" disabled>Select All</button></div></div><div class="small" id="seatingUnassignedCount">0 guests</div><div class="seating-unassigned-list" id="seatingUnassignedList"></div></div>
    </div>
-   <div class="seating-right-column">
-    <div class="seating-status-group sidebar-status-group"><span class="status clean" id="seatingSelectionStatus">No guests selected</span><span class="status clean" id="sessionStatus">No changes</span></div>
+   <div class="seating-right-column" id="seatingSidebar">
+    <section class="seating-sidepanel hidden" id="guestSelectionPanel" aria-labelledby="guestSelectionHeading">
+     <h3 id="guestSelectionHeading">Selected Guests</h3>
+     <div class="small" id="seatingSelectionStatus" role="status"></div>
+     <form id="moveGuestsForm" class="seating-move-controls">
+      <label for="moveGuestsDestination" class="small">Move selected to…</label>
+      <select id="moveGuestsDestination" disabled><option value="">Choose a table</option></select>
+      <button type="submit" id="moveGuestsSubmit" class="btn secondary" disabled>Move guests</button>
+     </form>
+     <div class="seating-actions">
+      <button type="button" class="btn secondary" id="unassignSelectedBtn" disabled>Unassign Selected</button>
+      <button type="button" class="btn secondary" id="deselectSelectedBtn" disabled>Clear Selection</button>
+      <button type="button" class="btn danger" id="deleteSeatingSelectedBtn" disabled>Delete Selected</button>
+     </div>
+    </section>
+    <div id="seatingMoveStatus" class="statusline seating-move-status" role="status"></div>
+    <aside class="seating-sidepanel hidden" id="guestDetailsPanel" aria-labelledby="guestDetailsHeading"></aside>
+    <div class="seating-status-group sidebar-status-group"><span class="status clean" id="sessionStatus">No changes</span></div>
     <div class="sidebar-floor-controls" id="sidebarFloorControls">
      <div class="sidebar-control">
       <button type="button" class="btn secondary" id="cycleFloorViewSidebar">Toggle View</button>
@@ -567,13 +461,11 @@ textarea{min-height:86px;resize:vertical}
       <div class="sidebar-control-state" id="floorLockState">All Unlocked</div>
      </div>
     </div>
-    <div class="seating-actions"><button type="button" class="btn secondary" id="unassignSelectedBtn" disabled>Unassign Selected</button><button type="button" class="btn secondary" id="deselectSelectedBtn" disabled>Deselect Selected</button><button type="button" class="btn danger" id="deleteSeatingSelectedBtn" disabled>Delete Selected</button></div>
-    <aside class="seating-sidepanel" id="guestDetailsPanel"><h3>Guest Details</h3><div class="details-empty">Select a guest name to view or edit their details.</div></aside>
-    <div class="sidebar-bottom-actions"><button type="button" class="btn danger" id="deleteTablesSidebar">Delete Table</button><button type="button" class="btn secondary sidebar-toggle" id="toggleDetailsSidebar" aria-expanded="true">Hide Guest Details</button></div>
+    <div class="sidebar-bottom-actions"><button type="button" class="btn danger" id="deleteTablesSidebar">Delete Table</button><button type="button" class="btn secondary sidebar-toggle" id="toggleDetailsSidebar" aria-controls="seatingSidebar" aria-expanded="true">Hide Sidebar</button></div>
    </div>
   </div>
  </div>
- <div id="publicSeatingWorkspace" class="public-seating-workspace">
+ <div id="publicSeatingWorkspace" class="public-seating-workspace" role="region" aria-label="Seating floorplan" tabindex="0">
   <div class="floorplan public-floorplan">
    <div class="floorplan-top"><div class="floor-feature stage">STAGE</div></div>
    <div class="floor-feature dance" style="margin:0 auto 10px;width:34%">DANCE FLOOR</div>
@@ -606,18 +498,20 @@ textarea{min-height:86px;resize:vertical}
 
 <section id="adminPanel" class="panel">
  <div class="section-head"><h2>Administrator Access</h2><span class="small">Editing controls</span></div>
+ <div id="publicAdminStatus" class="statusline" role="status"></div>
  <div id="loginArea">
   <div class="small" style="margin-bottom:9px">Administrator access is required to edit the guest list.</div>
   <div class="toolbar"><input id="password" type="password" placeholder="Enter administrator password"><button id="login" class="btn">Access Administrator Privileges</button></div>
-  <div id="loginError" class="statusline error"></div>
+  <div id="loginError" class="statusline error" role="alert"></div>
  </div>
  <div id="editArea" class="hidden">
   <div class="toolbar" style="margin-bottom:12px"><span class="status clean">Editing Mode · Unlocked</span><span class="small">Changes remain local until committed.</span></div>
+   <p id="sharedOrderStatus" class="statusline warn hidden" role="status">The database update for shared table order is required before you can save.</p>
 
   <div id="editingTools">
   <div class="subpanel">
    <h3>Add Guests</h3>
-   <p class="small">Enter one guest or party per line. <b>+N</b> means additional adults; <b>+bN</b> means children.</p>
+    <p class="small">Enter one guest or party per line. <b>+N</b> means additional adults and <b>+bN</b> means children. Children default to no seat. Use the preview to change seat requirements before adding guests.</p>
    <div class="small" style="line-height:1.8;margin:7px 0 9px">Han Li<br>Wang Lin +1<br>Luo Feng +b2<br>Qin Mu +1 +b1</div>
    <textarea id="bulk" placeholder="Han Li&#10;Wang Lin +1&#10;Luo Feng +b2&#10;Qin Mu +1 +b1"></textarea>
    <div class="toolbar" style="margin-top:8px">
@@ -638,42 +532,62 @@ textarea{min-height:86px;resize:vertical}
     <button id="exportPdf" class="btn secondary" type="button">Full List (PDF)</button>
     <button id="exportRightPdf" class="btn secondary" type="button">Right Side (PDF)</button>
    </div>
-   <p id="adminAccessDescription" class="small">Exiting to View Changes will not permanently save changes, please proceed to "Save &amp; Exit".</p>
+    <p id="adminAccessDescription" class="small">Review your draft before saving.</p>
    <div id="editingAccessButtons" class="toolbar">
-    <button id="saveExit" class="btn save">View Changes</button>
+      <button id="importBrowserOrder" type="button" class="btn secondary hidden">Use Order Saved in This Browser</button>
+     <button id="saveExit" class="btn save">Review Unsaved Changes</button>
    </div>
    <div id="savedAccessButtons" class="toolbar hidden">
     <button id="returnToEditing" class="btn secondary">Return to Editing</button>
-    <button id="saveAndExit" class="btn save">Save &amp; Exit</button>
+    <button id="saveAndExit" class="btn save" aria-describedby="saveCapacityStatus sharedOrderStatus">Save &amp; Exit</button>
+     <button id="viewChangeSummary" class="btn secondary" type="button" aria-haspopup="dialog" aria-controls="changeSummaryDialog">View Change Summary</button>
     <button id="discardChangesBtn" class="btn danger">Discard Changes</button>
    </div>
-   <div id="commitStatus" class="statusline"></div>
+     <div id="saveCapacityStatus" class="statusline error hidden" role="status"></div>
+     <div id="commitStatus" class="statusline" role="status"></div>
   </div>
  </div>
 </section>
-<div class="footer">Revision 3.11 · Dynamic public floorplan layout and table count · Based on Development v31 · Connected to the existing Supabase project · Save &amp; Exit commits staged changes.</div>
+<div class="footer">Revision 3.15</div>
 </div>
 <div id="modalRoot"></div>
-<div id="printRoot" aria-hidden="true"></div>
+<dialog id="changeSummaryDialog" class="change-summary-dialog" aria-labelledby="changeSummaryTitle">
+ <div class="change-summary-frame">
+  <header class="change-summary-header">
+   <h2 id="changeSummaryTitle" tabindex="-1" autofocus>Change Summary</h2>
+   <form method="dialog"><button class="btn secondary" type="submit">Close</button></form>
+  </header>
+  <div id="changeSummaryContent" class="change-summary-content" role="region" aria-label="Draft changes" tabindex="0"></div>
+ </div>
+</dialog>
+<div id="printRoot"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://vidfateucpdavhzjhndm.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Twi-90s2d_8AvVU3W4y6Sg_U0KnDpT-";
 const ADMIN_EMAIL = "director@mlutama.com";
-const supabaseClient = window.supabase.createClient(
+const supabaseClient = window.supabase?.createClient(
  SUPABASE_URL,
  SUPABASE_PUBLISHABLE_KEY,
  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
-);
-let supabaseSession = null;
-let databaseReady = false;
-function setDirectoryStatus(state, message){
- const dot=document.getElementById('directoryStatusDot');
- if(!dot)return;
- dot.className='directory-dot '+state;
- const label=message||(state==='success'?'Guest directory loaded':state==='error'?'Unable to load guest directory':'Loading guest directory');
- dot.setAttribute('aria-label',label);dot.title=label;
+) ?? null;
+let adminSession = null;
+let loginInProgress = false;
+let commitInProgress = false;
+let savedAwaitingExit = false;
+let directoryRequest = 0;
+let directoryState='loading';
+function setConnectionStatus(state){
+ const labels={loading:'Checking database…',success:'Database connected',error:'Database unavailable'};
+ $('directoryStatusDot').className='directory-dot '+state;
+ $('directoryConnectionLabel').textContent=labels[state];
+}
+function setDirectoryStatus(state){
+ directoryState=state;
+ setConnectionStatus(state);
+ updateDirectoryMapVisibility();
+ renderGuestSearch();
 }
 
 function buildSideRows(ids,side){
@@ -686,61 +600,220 @@ function buildSideRows(ids,side){
  }
  return rows.length?rows:[[null,null,null]];
 }
-async function loadGuestList(){
- const [{data:guestData,error:guestError},{data:tableData,error:tableError}]=await Promise.all([
-  supabaseClient.from('wedding_guests').select('id,full_name,table_id,guest_type,requires_seat,remarks,party_key').order('created_at',{ascending:true}),
-  supabaseClient.from('wedding_tables').select('id,table_name,capacity').order('id',{ascending:true})
+async function readAllRows(table,columns,sortColumns,{assignedOnly=false}={}){
+ const rows=[];
+ const pageSize=500;
+ let expectedCount=null;
+ while(true){
+  let query=supabaseClient.from(table).select(columns,{count:'exact'});
+  for(const column of sortColumns)query=query.order(column,{ascending:true});
+  if(assignedOnly)query=query.not('table_id','is',null);
+  const {data,error,count}=await query.range(rows.length,rows.length+pageSize-1);
+  if(error)throw error;
+  if(!Array.isArray(data))throw new Error('The server did not return a complete guest directory.');
+  if(Number.isInteger(count)){
+   if(expectedCount!==null&&count!==expectedCount)throw new Error('The guest directory changed while it was loading. Please retry.');
+   expectedCount=count;
+  }
+  rows.push(...data);
+  if(rows.length===expectedCount)return rows;
+  if(!data.length){
+   if(expectedCount!==null)throw new Error('The guest directory changed while it was loading. Please retry.');
+   return rows;
+  }
+ }
+}
+
+function publicSnapshot(snapshot){
+ return {
+  guests:snapshot.guests.filter(g=>g.t!==null).map((g,i)=>({id:'public-'+i,name:g.name,t:g.t})),
+  tables:snapshot.tables.map(t=>({id:t.id}))
+ };
+}
+
+async function readOrderRevision(){
+ const {data,error}=await supabaseClient.rpc('get_wedding_guest_order_revision');
+ if(error){
+  if(error.code==='PGRST202'||error.code==='42883')return null;
+  throw error;
+ }
+ if(typeof data!=='string'||!data.length)throw new Error('Unable to read the saved guest order revision.');
+ return data;
+}
+
+function applySharedTableOrder(rows){
+ const slotsByTable=new Map();
+ rows.forEach((guest,index)=>{
+  if(guest.t===null)return;
+  if(!slotsByTable.has(guest.t))slotsByTable.set(guest.t,[]);
+  slotsByTable.get(guest.t).push(index);
+ });
+ for(const slots of slotsByTable.values()){
+  const ordered=slots.map(index=>rows[index]);
+  ordered.sort((a,b)=>(a.position??Number.MAX_SAFE_INTEGER)-(b.position??Number.MAX_SAFE_INTEGER));
+  slots.forEach((slot,index)=>{rows[slot]=ordered[index];});
+ }
+}
+
+async function readGuestListRows(admin,withOrder){
+ const fields=admin?'id,full_name,table_id,guest_type,requires_seat,remarks,party_key':'full_name,table_id';
+ const readGuests=columns=>readAllRows('wedding_guests',columns,['created_at'],{assignedOnly:!admin});
+ const publicGuests=()=>readAllRows('wedding_guest_order_public',fields+',table_position',['created_at']).catch(error=>{
+   const missingView=(error.code==='42P01'||error.code==='PGRST205')&&error.message?.includes('wedding_guest_order_public');
+   if(missingView)return readGuests(fields);
+   throw error;
+ });
+ const [guestData,tableData,orderData]=await Promise.all([
+  admin?readGuests(fields):publicGuests(),
+  readAllRows('wedding_tables',admin?'id,table_name,capacity':'id',['id']),
+  admin&&withOrder?supabaseClient.rpc('get_wedding_guest_order_positions'):null,
  ]);
- if(guestError)throw guestError;
- if(tableError)throw tableError;
- guests=(guestData||[]).map(row=>({
-  id:String(row.id),name:row.full_name,t:row.table_id===null?null:Number(row.table_id),
-  type:row.guest_type||'Adult',seat:row.requires_seat!==false,r:row.remarks||'',
-  party:row.party_key||('party-'+row.id)
- }));
- tableRecords=(tableData||[]).map(row=>({id:Number(row.id),table_name:row.table_name,capacity:Number(row.capacity||10)}));
+ if(orderData?.error)throw orderData.error;
+ if(orderData&&!Array.isArray(orderData.data))throw new Error('Unable to load shared table positions.');
+ const positions=new Map((orderData?.data||[]).map(row=>[String(row.guest_id),row]));
+ const snapshot={
+  guests:guestData.map(row=>{
+   const savedPosition=positions.get(String(row.id));
+   const order=admin?(savedPosition?.table_id===row.table_id?savedPosition?.table_position:null):row.table_position;
+   const position=Number.isInteger(order)&&order>0?order:null;
+   const guest={name:row.full_name||'',t:row.table_id===null?null:Number(row.table_id),position};
+   if(admin)Object.assign(guest,{id:String(row.id),type:row.guest_type||'Adult',seat:row.requires_seat!==false,r:row.remarks||'',party:row.party_key||('party-'+row.id)});
+   return guest;
+  }),
+  tables:tableData.map(row=>({id:Number(row.id),table_name:row.table_name,capacity:Number(row.capacity??MAX_TABLE_SEATS)})),
+ };
+ applySharedTableOrder(snapshot.guests);
+ if(!admin)return publicSnapshot(snapshot);
+ if(new Set(snapshot.guests.map(guest=>guest.id)).size!==snapshot.guests.length){
+  throw new Error('The guest directory changed while it was loading. Please retry.');
+ }
+ return snapshot;
+}
+
+async function readGuestList(admin){
+ if(!admin)return readGuestListRows(false,true);
+ for(let attempt=0;attempt<3;attempt++){
+  const orderRevision=await readOrderRevision();
+  const snapshot=await readGuestListRows(true,orderRevision!==null);
+  if(orderRevision===null||orderRevision===await readOrderRevision())return {...snapshot,orderRevision};
+ }
+ throw new Error('The guest directory changed while it was loading. Please retry.');
+}
+
+function applyGuestList(snapshot){
+ guests=structuredClone(snapshot.guests);
+ tableRecords=structuredClone(snapshot.tables);
  tables=tableRecords.map(t=>t.id);
- committedTableIds=[...tables];
  LEFT_ROWS=buildSideRows(tables.filter(n=>n%2===0),'left');
  RIGHT_ROWS=buildSideRows(tables.filter(n=>n%2===1),'right');
- committed=structuredClone(guests);
- nextId=1;nextParty=guests.length+1;
- databaseReady=true;
- setDirectoryStatus('success','Guest directory loaded successfully');
- refresh();
+ nextId=1;
+ nextParty=1;
+ for(const guest of guests){
+  const numericId=Number(guest.id);
+  if(Number.isSafeInteger(numericId)&&numericId>=nextId)nextId=numericId+1;
+  const partyNumber=Number(/^party(\d+)$/.exec(guest.party)?.[1]);
+  if(Number.isSafeInteger(partyNumber)&&partyNumber>=nextParty)nextParty=partyNumber+1;
+ }
+}
+
+async function loadGuestList({admin=false}={}){
+ if(!admin&&(loginInProgress||isAdmin()))return false;
+ const request=++directoryRequest;
+ if(admin)setConnectionStatus('loading');
+ else setDirectoryStatus('loading','Loading guest directory');
+ try{
+  const snapshot=await readGuestList(admin);
+  if(request!==directoryRequest)return false;
+  applyGuestList(snapshot);
+  if(admin){
+   committedSnapshot=snapshot;
+   draftBaseline=structuredClone({guests,tables:tableRecords});
+   setConnectionStatus('success');
+   return true;
+  }
+  setDirectoryStatus('success','Guest directory loaded');
+  refresh();
+  return true;
+ }catch(error){
+  if(admin){setConnectionStatus('error');throw error;}
+  if(request===directoryRequest)setDirectoryStatus('error','The guest directory could not load.');
+  return false;
+ }
+}
+
+function snapshotVersion(snapshot){
+ return JSON.stringify({
+  guests:[...snapshot.guests].sort((a,b)=>a.id.localeCompare(b.id)),
+  tables:[...snapshot.tables].sort((a,b)=>a.id-b.id)
+ });
 }
 
 async function saveGuestList(){
- const payload=guests.map(g=>({
-  full_name:g.name,
-  table_id:g.t===null?null:g.t,
-  guest_type:g.type,
-  requires_seat:!!g.seat,
-  remarks:g.r||'',
-  party_key:g.party||null
- }));
+ if(!adminSession||!committedSnapshot)throw new Error('Sign in and load the saved guest list before making changes.');
+ if(committedSnapshot.orderRevision===null)throw new Error('The database update for shared table order is required before you can save.');
+ const capacityError=getCapacityError();
+ if(capacityError)throw new Error(capacityError);
+ const {data:authData,error:authError}=await supabaseClient.auth.getUser();
+ if(authError||authData?.user?.id!==adminSession.user.id)throw new Error('Your administrator session has expired.');
+ let current;
+ try{
+  current=await readGuestList(true);
+  setConnectionStatus('success');
+ }catch(error){
+  setConnectionStatus('error');
+  throw error;
+ }
+ if(current.orderRevision!==committedSnapshot.orderRevision||snapshotVersion(current)!==snapshotVersion(committedSnapshot)){
+  throw new Error('The saved list changed while you were editing. Your draft is still open. Discard it and sign in again to load the latest list.');
+ }
+ const changes=currentDraftSummary();
+ const directoryChanged=Object.entries(changes).some(([category,entries])=>category!=='reorderedTables'&&entries.length);
+ const revision=committedSnapshot.orderRevision;
+ if(!directoryChanged){
+  const order=guests.filter(guest=>guest.t!==null).map(guest=>({guest_id:idKey(guest),table_id:guest.t}));
+  return persistGuestOrder('save_wedding_guest_table_order',{p_order:order,p_expected_order_revision:revision});
+ }
+
+ const baselineGuests=new Map(draftBaseline.guests.map(guest=>[idKey(guest),guest]));
+ const payload=guests.map(g=>{
+  const original=baselineGuests.get(idKey(g));
+  const row={id:original?idKey(g):null,full_name:g.name,table_id:g.t,guest_type:g.type,requires_seat:!!g.seat,remarks:g.r||''};
+  if(!original||original.party!==g.party)row.party_key=g.party||null;
+  return row;
+ });
+ changes.removedGuests.forEach(guest=>payload.push({id:String(guest.id),deleted:true}));
  const tablePayload=tableRecords
   .filter(t=>tables.includes(Number(t.id)))
-  .map(t=>({id:Number(t.id),table_name:t.table_name||('Table '+String(t.id).padStart(2,'0')),capacity:Number(t.capacity||10)}));
+  .map(t=>({id:Number(t.id),table_name:t.table_name||('Table '+String(t.id).padStart(2,'0')),capacity:configuredTableCapacity(t.id)}));
  const known=new Set(tablePayload.map(t=>t.id));
- tables.forEach(id=>{if(!known.has(Number(id)))tablePayload.push({id:Number(id),table_name:'Table '+String(id).padStart(2,'0'),capacity:10});});
- const { data, error } = await supabaseClient.rpc('save_wedding_guest_list_with_tables',{p_guests:payload,p_tables:tablePayload});
+ tables.forEach(id=>{if(!known.has(Number(id)))tablePayload.push({id:Number(id),table_name:'Table '+String(id).padStart(2,'0'),capacity:MAX_TABLE_SEATS});});
+ changes.removedTables.forEach(table=>tablePayload.push({id:Number(table.id),deleted:true}));
+ return persistGuestOrder('save_wedding_guest_directory_with_order',{
+  p_guests:payload,p_tables:tablePayload,p_expected_order_revision:revision
+ });
+}
+
+async function persistGuestOrder(name,payload){
+ const {data,error}=await supabaseClient.rpc(name,payload);
  if(error) throw error;
- await loadGuestList();
+ if(typeof data!=='string'||!data.length)throw new Error('The database did not confirm the saved guest order.');
  return data;
 }
 
 const initial=[];
-let guests=[], committed=[];
+let guests=[], committedSnapshot=null, draftBaseline=null;
+const MAX_TABLE_SEATS=10;
+const TABLE_ORDER_KEY='weddingGuestOrder:'+SUPABASE_URL;
+const reorderedTables=new Set();
 let selected=new Set(), newIds=new Set(), nextId=1, nextParty=1;
 let dirty=false, showRemarks=false, remarkDirty=false, previewRows=[], pendingRows=[], dupNames=[];
 const $=id=>document.getElementById(id);
-let tables=Array.from({length:21},(_,i)=>i+1), committedTableIds=[...tables];
-let tableRecords=tables.map(id=>({id,table_name:'Table '+String(id).padStart(2,'0'),capacity:10})), committedTableRecords=structuredClone(tableRecords);
+let tables=Array.from({length:21},(_,i)=>i+1);
+let tableRecords=tables.map(id=>({id,table_name:'Table '+String(id).padStart(2,'0'),capacity:MAX_TABLE_SEATS}));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lowerParticles=new Set(['bin','binti','bt','bte','a/l','a/p']);
 function formatName(value){
- const words=String(value||'').trim().replace(/\\s+/g,' ').split(' ');
+ const words=String(value||'').trim().replace(/\s+/g,' ').split(' ');
  return words.map((word,index)=>{
   const parts=word.split('-').map(part=>{
    if(!part)return part;
@@ -752,16 +825,143 @@ function formatName(value){
  }).join(' ');
 }
 const seatCount=n=>guests.filter(g=>g.t===n&&g.seat).length;
+function configuredTableCapacity(n){
+ const capacity=tableRecords.find(table=>table.id===n)?.capacity;
+ return Number.isInteger(capacity)&&capacity>=0?capacity:MAX_TABLE_SEATS;
+}
+function tableCapacity(n){
+ return Math.min(configuredTableCapacity(n),MAX_TABLE_SEATS);
+}
+function overCapacityTables(){
+ return tables.map(n=>({n,count:seatCount(n),capacity:tableCapacity(n)})).filter(table=>table.count>table.capacity);
+}
+function getCapacityError(){
+ const overCapacity=overCapacityTables();
+ if(!overCapacity.length)return '';
+ const descriptions=overCapacity.map(({n,count,capacity})=>`Table ${String(n).padStart(2,'0')} (${count}/${capacity} seats)`);
+ return `Cannot save yet. These tables exceed their seat capacities: ${descriptions.join(', ')}.`;
+}
 const peopleCount=n=>guests.filter(g=>g.t===n).length;
 const unassigned=()=>guests.filter(g=>g.t===null);
 const idKey=g=>String(g.id);
+function markTableOrderDirty(table){
+ reorderedTables.add(String(table));
+}
+
+function previousBrowserTableOrder(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(TABLE_ORDER_KEY)||'{}');
+  return stored&&typeof stored==='object'&&!Array.isArray(stored)?stored:{};
+ }catch(error){
+  return {};
+ }
+}
+
+function findBrowserTableOrder(){
+ if(!isEditing()||!committedSnapshot?.orderRevision)return [];
+ const orders=previousBrowserTableOrder();
+ const existingSharedTables=new Set(committedSnapshot.guests.filter(guest=>guest.position!==null).map(guest=>String(guest.t)));
+ const candidates=[];
+ for(const [table,order] of Object.entries(orders)){
+  if(!Array.isArray(order)||existingSharedTables.has(table)||reorderedTables.has(table)||isTableLocked(Number(table)))continue;
+  const slots=[];
+  const rows=guests.filter((guest,index)=>{
+   if(String(guest.t)!==table)return false;
+   slots.push(index);
+   return true;
+  });
+  if(rows.length<2)continue;
+  const byId=new Map(rows.map(guest=>[idKey(guest),guest]));
+  const matched=new Set();
+  const ordered=order.map(entry=>{
+   const guest=byId.get(entry?.id);
+   if(!guest||guest.name!==entry.name||matched.has(guest))return null;
+   matched.add(guest);
+   return guest;
+  });
+  order.forEach((entry,index)=>{
+   if(ordered[index])return;
+   // Older saves may regenerate guest IDs. Match any remaining entries by name.
+   const guest=rows.find(row=>row.name===entry?.name&&!matched.has(row));
+   if(!guest)return;
+   matched.add(guest);
+   ordered[index]=guest;
+  });
+  const result=ordered.filter(Boolean).concat(rows.filter(guest=>!matched.has(guest)));
+  if(result.some((guest,index)=>guest!==rows[index]))candidates.push({table,slots,result});
+ }
+ return candidates;
+}
+
+$('importBrowserOrder').onclick=()=>{
+ const candidates=findBrowserTableOrder();
+ if(!candidates.length)return;
+ for(const {table,slots,result} of candidates){
+  slots.forEach((slot,index)=>{guests[slot]=result[index];});
+  markTableOrderDirty(table);
+ }
+ markDirty();
+ refresh();
+ setCommitStatus('Browser-saved order added to the draft. Review and save to share it.');
+};
+
 const selectedGuests=()=>guests.filter(g=>selected.has(idKey(g)));
-const totalSeats=()=>guests.filter(g=>g.seat).length;
+const totalSeats=()=>guests.filter(g=>g.t!==null&&g.seat).length;
 const tags=g=>{
  const r=(g.r||'').toLowerCase();
  return ['child','elderly','vip'].filter(k=>new RegExp('(^|[^a-z])'+k+'([^a-z]|$)').test(r));
 };
 const matches=g=>g.name.toLowerCase().includes($('search').value.toLowerCase());
+function normalizeGuestSearch(value){
+ return String(value??'').normalize('NFD').replace(/\p{M}/gu,'').trim().replace(/\s+/g,' ').toLowerCase();
+}
+function updateDirectoryMapVisibility(){
+ $('tableArrangementPanel').classList.toggle('hidden',!isAdmin()&&directoryState!=='success');
+}
+function renderGuestSearch(){
+ const admin=isAdmin();
+ const directoryFeedback=$('directoryFeedback'),retry=$('retryGuestDirectory');
+ const searchFeedback=$('guestSearchFeedback'),results=$('guestSearchResults');
+ const directoryError=!admin&&directoryState==='error';
+ const loading=!admin&&directoryState==='loading';
+ directoryFeedback.classList.toggle('error',directoryError);
+ directoryFeedback.textContent=directoryError?(supabaseClient?'Couldn’t load the guest directory. Please try again.':'Refresh the page to reconnect to the guest directory.'):'';
+ retry.classList.toggle('hidden',!directoryError||!supabaseClient);
+
+ const query=normalizeGuestSearch($('search').value);
+ if(!query||directoryError||loading){
+  searchFeedback.textContent='';
+  results.innerHTML='';
+  return;
+ }
+ const found=guests.filter(guest=>(admin||tables.includes(guest.t))&&normalizeGuestSearch(guest.name).includes(query));
+ const shown=found.slice(0,12);
+ const matchCount=`${found.length} ${found.length===1?'match':'matches'}`;
+ searchFeedback.textContent=!found.length?'No matching name. Try another spelling or part of your name.':
+  found.length>shown.length?`Showing ${shown.length} of ${matchCount}. Keep typing to narrow your search.`:`${matchCount} found.`;
+ results.innerHTML=shown.map(guest=>{
+  const assignment=guest.t===null?'Unassigned':`Table ${String(guest.t).padStart(2,'0')}`;
+  const mapButton=tables.includes(guest.t)
+   ? `<button type="button" class="btn secondary" data-find-table="${esc(guest.t)}" aria-label="Show ${esc(assignment)} on the map for ${esc(guest.name)}">Show on map</button>`:'';
+  return `<li class="guest-search-result"><strong>${esc(guest.name)}</strong><span class="guest-search-table">${esc(assignment)}</span>${mapButton}</li>`;
+ }).join('');
+}
+function focusGuestTable(table){
+ if(!tables.includes(table))return;
+ const side=sideForTable(table);
+ if((floorView!=='full'&&floorView!==side)||window.matchMedia('(max-width: 620px)').matches){
+  floorView=side;
+  applyFloorView();
+ }
+ const selector=isEditing()
+  ? `#seatingWorkspace [data-drop-table="${table}"]`
+  : `#publicSeatingWorkspace [data-floor-table="${table}"]`;
+ const card=document.querySelector(selector);
+ if(!card)return;
+ card.tabIndex=-1;
+ card.focus({preventScroll:true});
+ card.scrollIntoView({block:'nearest',inline:'nearest'});
+}
 let viewState='public'; // public | editing | savedAdmin
 const FLOOR_VIEW_KEY='weddingFloorplanView';
 const FLOOR_LOCK_KEY='weddingFloorplanLocks';
@@ -782,11 +982,20 @@ function applyFloorView(){
  document.querySelectorAll('.floorplan').forEach(el=>{el.classList.toggle('view-left',floorView==='left');el.classList.toggle('view-right',floorView==='right');});
  const labels={full:'Full Floorplan',left:'Left Only',right:'Right Only'};
  const state=labels[floorView];
- ['cycleFloorView','cycleFloorViewSidebar'].forEach(id=>{const btn=$(id);if(btn)btn.textContent='Toggle View';});
  const header=$('cycleFloorView');
- if(header)header.title='Current view: '+state;
+ const next={full:'left',left:'right',right:'full'}[floorView];
+ header.textContent=state;
+ header.setAttribute('aria-label',`Current view ${state}. Switch to ${labels[next]}.`);
  const sidebarState=$('floorViewStateSidebar');if(sidebarState)sidebarState.textContent=state;
  localStorage.setItem(FLOOR_VIEW_KEY,floorView);
+}
+function positionFloorCards(root,side){
+ [...root.children].forEach((card,index)=>{
+  const slot=index%3;
+  card.style.setProperty('--full-floor-column',String(slot+(side==='left'?1:5)));
+  card.style.setProperty('--right-floor-column',String(slot+2));
+  card.style.gridRow=String(Math.floor(index/3)+1);
+ });
 }
 function updateFloorLockControls(){
  const admin=isEditing();
@@ -836,14 +1045,15 @@ function guestHTML(g){
 }
 function render(){
  const adminView=isAdmin(), editing=isEditing();
+ updateDirectoryMapVisibility();
+ renderGuestSearch();
  $('summaryStats').classList.toggle('hidden',!adminView);
  $('totalPeople').textContent=guests.length;
  $('totalSeats').textContent=totalSeats();
  $('unassignedCount').textContent=unassigned().length;
  $('unassignedLabel').textContent=unassigned().length+' guests';
 
- $('tables').innerHTML=tables.map(n=>{
-  const arr=guests.filter(g=>g.t===n&&matches(g));
+ $('tables').innerHTML=editing?tables.map(n=>{
   const tableGuests=guests.filter(g=>g.t===n&&matches(g));
   const allTableSelected=tableGuests.length>0&&tableGuests.every(g=>selected.has(idKey(g)));
   return `<div class="table-card">
@@ -853,10 +1063,10 @@ function render(){
    ${editing?`<div class="table-actions"><button type="button" class="btn secondary table-select-all" data-table="${n}" ${tableGuests.length===0?'disabled':''}>${allTableSelected?'Deselect All':'Select All'}</button></div>`:''}
    ${tableGuests.map(guestHTML).join('')||'<div class="small">No matching guests</div>'}
   </div>`;
- }).join('');
+ }).join(''):'';
 
  $('unassignedPanel').classList.toggle('hidden',!adminView);
- $('unassigned').innerHTML=unassigned().filter(matches).map(g=>`<div class="unassigned-item">${guestHTML(g)}</div>`).join('')||'<span class="small">No unassigned guests.</span>';
+ $('unassigned').innerHTML=editing?(unassigned().filter(matches).map(g=>`<div class="unassigned-item">${guestHTML(g)}</div>`).join('')||'<span class="small">No unassigned guests.</span>'):'';
 
  $('tableToolbar').classList.toggle('hidden',!editing);
  // Admin tabs were removed; the Seating Arrangement workspace is now the sole admin view.
@@ -881,12 +1091,16 @@ function render(){
  $('editingTools').classList.toggle('hidden',!editing);
  updateFloorLockControls();applyFloorView();
  $('editingAccessButtons').classList.toggle('hidden',!editing);
+  $('importBrowserOrder').classList.toggle('hidden',!editing||!findBrowserTableOrder().length);
  $('savedAccessButtons').classList.toggle('hidden',viewState!=='savedAdmin');
- $('adminAccessDescription').textContent=editing?'Exiting to View Changes will not permanently save changes, please proceed to "Save & Exit".':'You can return to editing or exit Administrator Mode.';
+  $('adminAccessDescription').textContent=editing?'Review your draft before saving.':savedAwaitingExit?'Your changes are saved. Finish by exiting Administrator Mode.':dirty?'Review your draft, then choose Save & Exit to publish it.':'You can return to editing or exit Administrator Mode.';
+  $('returnToEditing').classList.toggle('hidden',savedAwaitingExit);
+  $('discardChangesBtn').classList.toggle('hidden',savedAwaitingExit||!dirty);
+   updateReviewControls();
  $('editArea').classList.toggle('hidden',!adminView);
  $('exportPdf').classList.toggle('hidden',!adminView);
  $('loginArea').classList.toggle('hidden',adminView);
- $('adminPanel').querySelector('.section-head .small').textContent=adminView?(editing?'Editing Mode · Unlocked':'Saved Admin View'):'Administrator access';
+  $('adminPanel').querySelector('.section-head .small').textContent=adminView?(editing?'Editing Mode · Unlocked':'Review Changes'):'Administrator access';
 
  $('selectionInfo').textContent=selected.size?`${selected.size} guest entries selected across ${new Set(selectedGuests().map(g=>g.party)).size} party/group(s).`:'No guests selected.';
  $('unassignSelectedOld').disabled=!selected.size;
@@ -905,113 +1119,86 @@ function bindGuestEvents(){
   const all=rows.length>0&&rows.every(g=>selected.has(idKey(g)));
   rows.forEach(g=>all?selected.delete(idKey(g)):selected.add(idKey(g)));refresh();
  });
- document.querySelectorAll('[data-open-guest]').forEach(el=>{
+ document.querySelectorAll('#tables [data-open-guest],#unassigned [data-open-guest]').forEach(el=>{
   const open=()=>openGuestDetails(el.dataset.openGuest);
   el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
  });
 }
 
-function cleanPrintClone(node){
- const clone=node.cloneNode(true);
- clone.querySelectorAll('.table-actions,.guest-tools,.pick-wrap,.bar,.tag.new,.tag.child,.tag.elderly,.tag.duplicate').forEach(el=>el.remove());
- return clone;
-}
-function exportGuestListPDF(){
- const root=$('printRoot');root.innerHTML='';
+function exportSeatingPDF(side){
+ if(!isAdmin())return;
+ const root=$('printRoot');
+ root.replaceChildren();
+ $('printPageFormat').textContent=side?'@page{size:A4 portrait}':'';
  const source=document.querySelector('#seatingWorkspace .floorplan');
  const hero=document.querySelector('.hero');
- const leftMap=new Map([...source.querySelectorAll('#floorLeft .seat-table')].map(c=>[Number(c.dataset.dropTable),c]));
- const rightMap=new Map([...source.querySelectorAll('#floorRight .seat-table')].map(c=>[Number(c.dataset.dropTable),c]));
- const leftRows=LEFT_ROWS.map(r=>[...r]);
- const rightRows=RIGHT_ROWS.map(r=>[...r]);
- function makePage(pageNo,startRow,endRow){
+ const showLeft=side!=='right',showRight=side!=='left';
+ const rowCount=Math.max(1,showLeft?LEFT_ROWS.length:0,showRight?RIGHT_ROWS.length:0);
+ const centerColumn=side==='right'?1:4;
+ const rightColumn=side==='right'?2:5;
+ const sideTitle=side==='left'?"Groom's Side":"Bride's Side";
+ const template=document.createElement('template');
+
+ for(let start=0;start<rowCount;start+=2){
+  const end=Math.min(start+2,rowCount);
   const page=document.createElement('section');
-  page.className='print-page print-floorplan-page '+(pageNo===1?'print-page-one':'print-page-two');
-  if(pageNo===1&&hero)page.append(hero.cloneNode(true));
-  else {const heading=document.createElement('h2');heading.className='print-heading';heading.textContent='Table Arrangement — Continued';page.append(heading);}
-  const fp=document.createElement('div');fp.className='floorplan print-fp';
-  if(pageNo===1){
-   const top=source.querySelector('.floorplan-top');
-   const dance=source.querySelector('.floor-feature.dance');
-   if(top)fp.append(top.cloneNode(true));
-   if(dance)fp.append(dance.cloneNode(true));
+  page.className='print-floorplan-page';
+  if(side)page.classList.add('print-side-page',side+'-side');
+
+  if(start===0){
+   const title=hero.cloneNode(true);
+   title.querySelector('.sub')?.remove();
+   page.append(title);
   }
-  const main=document.createElement('div');main.className='floor-main print-floor-main';main.style.gridTemplateRows=`repeat(${endRow-startRow},minmax(0,1fr))`;
-  for(let r=startRow;r<endRow;r++){
-   for(let c=0;c<3;c++){
-    const ln=leftRows[r][c],rn=rightRows[r][c];
-    if(ln&&leftMap.has(ln)){
-     const card=leftMap.get(ln).cloneNode(true);
-     card.style.gridColumn=String(c+1);card.style.gridRow=String(r-startRow+1);main.append(card);
-    }
-    if(rn&&rightMap.has(rn)){
-     const card=rightMap.get(rn).cloneNode(true);
-     card.style.gridColumn=String(c+5);card.style.gridRow=String(r-startRow+1);main.append(card);
-    }
-   }
+  const heading=document.createElement('h2');
+  heading.className='print-heading';
+  heading.textContent=(side?sideTitle+' · ':'')+'Table Arrangement'+(start?' — Continued':'');
+  page.append(heading);
+
+  const floorplan=document.createElement('div');
+  floorplan.className='floorplan';
+  if(start===0){
+   floorplan.append(source.querySelector('.floorplan-top').cloneNode(true),source.querySelector('.floor-feature.dance').cloneNode(true));
   }
-  const center=document.createElement('div');center.className='floor-center';
-  const carpet=document.createElement('div');carpet.className='red-carpet';carpet.textContent='RED CARPET';center.append(carpet);
-  center.style.gridColumn='4';center.style.gridRow=`1 / span ${endRow-startRow}`;main.append(center);
-  fp.append(main);page.append(fp);
-  page.querySelectorAll('.table-drag-handle,.guest-drag-handle,.seat-pick,.seat-table-actions,.seating-warning,.floor-legend').forEach(el=>el.remove());
-  page.querySelectorAll('.seat-table').forEach(card=>card.classList.remove('over-capacity','drop-target'));
+  const grid=document.createElement('div');
+  grid.className='floor-main';
+  grid.style.setProperty('--print-rows',String(end-start));
+
+  function appendRow(row,firstColumn,rowNumber){
+   row.forEach((tableId,index)=>{
+    if(tableId===null)return;
+    template.innerHTML=tableCardHTML(tableId,false);
+    const card=template.content.firstElementChild;
+    card.classList.remove('over-capacity','is-locked');
+    card.style.gridColumn=String(firstColumn+index);
+    card.style.gridRow=String(rowNumber);
+    grid.append(card);
+   });
+  }
+  for(let row=start;row<end;row++){
+   if(showLeft)appendRow(LEFT_ROWS[row]||[],1,row-start+1);
+   if(showRight)appendRow(RIGHT_ROWS[row]||[],rightColumn,row-start+1);
+  }
+
+  const center=source.querySelector('.floor-center').cloneNode(true);
+  center.style.gridColumn=String(centerColumn);
+  center.style.gridRow='1 / span '+(end-start);
+  grid.append(center);
+  floorplan.append(grid);
+  page.append(floorplan);
   root.append(page);
  }
- const rowCount=Math.max(leftRows.length,rightRows.length);
- for(let start=0,pageNo=1;start<rowCount;start+=2,pageNo++)makePage(pageNo,start,Math.min(start+2,rowCount));
  window.print();
 }
 
-function exportSidePDF(side){
- const root=$('printRoot');root.innerHTML='';
- const source=document.querySelector('#seatingWorkspace .floorplan');
- const hero=document.querySelector('.hero');
- if(!source)return;
- const leftMap=new Map([...source.querySelectorAll('#floorLeft .seat-table')].map(c=>[Number(c.dataset.dropTable),c]));
- const rightMap=new Map([...source.querySelectorAll('#floorRight .seat-table')].map(c=>[Number(c.dataset.dropTable),c]));
- const rows=side==='left'?LEFT_ROWS.map(r=>[...r]):RIGHT_ROWS.map(r=>[...r]);
- const map=side==='left'?leftMap:rightMap;
- function makeSidePage(pageNo,startRow,endRow){
-  const page=document.createElement('section');
-  page.className='print-page print-floorplan-page print-side-page '+(side==='right'?'right-side':'left-side');
-  if(pageNo===1&&hero)page.append(hero.cloneNode(true));
-  else {const heading=document.createElement('h2');heading.className='print-heading';heading.textContent='Table Arrangement — Continued';page.append(heading);}
-  const fp=document.createElement('div');fp.className='floorplan print-fp';
-  if(pageNo===1){
-   const top=source.querySelector('.floorplan-top');
-   const dance=source.querySelector('.floor-feature.dance');
-   if(top)fp.append(top.cloneNode(true));
-   if(dance)fp.append(dance.cloneNode(true));
-  }
-  const main=document.createElement('div');main.className='floor-main side-print-main';main.style.gridTemplateRows=`repeat(${endRow-startRow},minmax(0,1fr))`;
-  for(let r=startRow;r<endRow;r++){
-   for(let c=0;c<3;c++){
-    const tableNo=rows[r][c];
-    if(!tableNo||!map.has(tableNo))continue;
-    const card=map.get(tableNo).cloneNode(true);
-    card.style.gridColumn=String(side==='left'?c+1:c+2);
-    card.style.gridRow=String(r-startRow+1);
-    main.append(card);
-   }
-  }
-  const center=document.createElement('div');center.className='floor-center';
-  const carpet=document.createElement('div');carpet.className='red-carpet';carpet.textContent='RED CARPET';center.append(carpet);
-  center.style.gridColumn=side==='left'?'4':'1';
-  center.style.gridRow=`1 / span ${endRow-startRow}`;
-  main.append(center);
-  fp.append(main);page.append(fp);
-  page.querySelectorAll('.table-drag-handle,.guest-drag-handle,.seat-pick,.seat-table-actions,.seating-warning,.floor-legend').forEach(el=>el.remove());
-  page.querySelectorAll('.seat-table').forEach(card=>card.classList.remove('over-capacity','drop-target'));
-  root.append(page);
- }
- for(let start=0,pageNo=1;start<rows.length;start+=2,pageNo++)makeSidePage(pageNo,start,Math.min(start+2,rows.length));
- window.print();
-}
-$('exportPdf').addEventListener('click',exportGuestListPDF);
-$('exportLeftPdf').addEventListener('click',()=>exportSidePDF('left'));
-$('exportRightPdf').addEventListener('click',()=>exportSidePDF('right'));
-window.addEventListener('afterprint',()=>{$('printRoot').innerHTML=''});
+$('exportPdf').addEventListener('click',()=>exportSeatingPDF());
+$('exportLeftPdf').addEventListener('click',()=>exportSeatingPDF('left'));
+$('exportRightPdf').addEventListener('click',()=>exportSeatingPDF('right'));
+window.addEventListener('afterprint',()=>{
+ const root=$('printRoot');
+ root.replaceChildren();
+ $('printPageFormat').textContent='';
+});
 $('seatingWorkspace').addEventListener('click',e=>{
  const trigger=e.target.closest('[data-open-add-table]');
  if(trigger&&isEditing())openAddTableModal(trigger.dataset.openAddTable);
@@ -1020,6 +1207,66 @@ function refresh(){render();bindGuestEvents()}
 function modal(title,body,buttons){
  $('modalRoot').innerHTML=`<div class="modal"><div class="modal-card"><h3>${title}</h3>${body}<div class="modal-actions">${buttons}</div></div></div>`;
 }
+function summaryTableLabel(id){
+ return id===null?'Unassigned':`Table ${String(id).padStart(2,'0')}`;
+}
+
+function changeSummarySection(title,entries,renderEntry,warning=false){
+ if(!entries.length)return '';
+ return `<section class="change-summary-section${warning?' warning-section':''}">
+  <h3>${esc(title)} <span class="change-summary-count">(${entries.length})</span></h3>
+  ${warning?'<p>Resolve these warnings before saving.</p>':''}
+  <ul class="change-summary-entries">${entries.map(entry=>`<li>${renderEntry(entry)}</li>`).join('')}</ul>
+ </section>`;
+}
+
+function renderChangeSummary(summary){
+ const guestAtTable=entry=>`<strong>${esc(entry.name)}</strong><span class="change-summary-meta">${esc(summaryTableLabel(entry.table))}</span>`;
+ const movingGuest=entry=>`<strong>${esc(entry.name)}</strong><span class="change-summary-meta">From ${esc(summaryTableLabel(entry.fromTable))} to ${esc(summaryTableLabel(entry.toTable))}</span>`;
+ const tableEntry=entry=>{
+  const label=summaryTableLabel(entry.id);
+  const name=entry.table_name&&entry.table_name.toLowerCase()!==label.toLowerCase()?` · ${entry.table_name}`:'';
+  return `<strong>${esc(label+name)}</strong><span class="change-summary-meta">Capacity ${esc(entry.capacity)}</span>`;
+ };
+ const fieldLabels={name:'Name',type:'Guest type',seat:'Requires a seat',r:'Remarks',party:'Party group'};
+ const fieldValue=(field,value)=>field==='seat'&&typeof value==='boolean'?(value?'Yes':'No'):(value==null||value===''?'None':String(value));
+ const guestDetails=entry=>`<strong>${esc(entry.name)}</strong><ul class="change-summary-field-list">${entry.changes.map(({field,before,after})=>
+  `<li><strong>${esc(fieldLabels[field]||field)}</strong><span class="change-summary-meta">From ${esc(fieldValue(field,before))} to ${esc(fieldValue(field,after))}</span></li>`
+ ).join('')}</ul>`;
+ const orderedGuests=(heading,entries)=>`<div><p class="change-summary-meta">${heading}</p><ol>${entries.map(entry=>`<li>${esc(entry.name)}</li>`).join('')}</ol></div>`;
+ const tableOrder=entry=>`<strong>${esc(summaryTableLabel(entry.id))}</strong><div class="change-summary-order">${orderedGuests('Before',entry.before)}${orderedGuests('After',entry.after)}</div>`;
+ const capacityWarnings=changeSummarySection('Capacity warnings',overCapacityTables(),table=>
+  `<strong>${esc(summaryTableLabel(table.n))}</strong><span class="change-summary-meta">${esc(table.count)} / ${esc(table.capacity)} seats</span>`,true);
+ const changeSections=[
+  changeSummarySection('Removed guests',summary.removedGuests,guestAtTable),
+  changeSummarySection('Removed tables',summary.removedTables,tableEntry),
+  changeSummarySection('Newly unassigned guests',summary.movedGuests.filter(entry=>entry.toTable===null),movingGuest),
+  changeSummarySection('Added guests',summary.addedGuests,guestAtTable),
+  changeSummarySection('Moved or assigned guests',summary.movedGuests.filter(entry=>entry.toTable!==null),movingGuest),
+  changeSummarySection('Updated guest details',summary.updatedGuests,guestDetails),
+  changeSummarySection('Added tables',summary.addedTables,tableEntry),
+  changeSummarySection('Reordered tables',summary.reorderedTables,tableOrder)
+ ].join('');
+ return capacityWarnings+(changeSections||'<p class="change-summary-empty">There are no unsaved changes to review.</p>');
+}
+
+$('viewChangeSummary').addEventListener('click',()=>{
+ if(viewState!=='savedAdmin'||commitInProgress||savedAwaitingExit)return;
+ const summary=currentDraftSummary();
+ const dialog=$('changeSummaryDialog');
+ if(!summary||dialog.open)return;
+ const content=$('changeSummaryContent');
+ content.innerHTML=renderChangeSummary(summary);
+ dialog.showModal();
+ content.scrollTop=0;
+ $('changeSummaryTitle').focus({preventScroll:true});
+});
+$('changeSummaryDialog').addEventListener('close',()=>{
+ $('changeSummaryContent').replaceChildren();
+ const button=$('viewChangeSummary');
+ if(!button.disabled&&button.getClientRects().length)button.focus({preventScroll:true});
+});
+
 function parseLine(line,partyId,startId){
  const m=line.trim().match(/^(.*?)(?:\s+\+(\d+))?(?:\s+\+b(\d+))?$/i);
  if(!m||!m[1].trim())return {error:'Invalid party entry: '+line};
@@ -1047,7 +1294,7 @@ function completeAdd(rows){
  guests.push(...rows);newIds=new Set(rows.map(g=>g.id));nextId+=rows.length;nextParty+=new Set(rows.map(g=>g.party)).size;
  $('bulk').value='';previewRows=[];pendingRows=[];dupNames=[];
  $('previewBox').classList.add('hidden');$('duplicateBox').classList.add('hidden');
- $('addStatus').textContent=`${rows.length} guest entries added to Unassigned Guests. Not yet committed to Supabase.`;
+ $('addStatus').textContent=`${rows.length} guest entries added to Unassigned Guests. Save & Exit will publish these changes.`;
  $('addStatus').className='statusline';markDirty();refresh();
 }
 function showDuplicateConfirmation(rows){
@@ -1073,10 +1320,7 @@ function renderPreview(){
  $('cancelPreview').onclick=()=>{previewRows=[];box.classList.add('hidden')};
 }
 function unassignSelected(){
- if(!selected.size)return;
- guests.forEach(g=>{if(selected.has(idKey(g)))g.t=null});
- selected.clear();markDirty();$('moveStatus').textContent='Selected guests moved to Unassigned Guests. Changes remain in this session.';$('moveStatus').className='statusline';
- refresh();
+ if(selected.size)moveGuestIds([...selected],null);
 }
 
 function deleteSelected(allPartyMembers){
@@ -1086,22 +1330,48 @@ function deleteSelected(allPartyMembers){
  $('moveStatus').className='statusline';$('modalRoot').innerHTML='';refresh();
 }
 async function login(){
+ if(loginInProgress||commitInProgress||isAdmin())return;
  const password=$('password').value;
  if(!password){$('loginError').textContent='Enter your administrator password.';return}
+ loginInProgress=true;
+ $('publicAdminStatus').textContent='';
+ $('loginError').textContent='';
  $('login').disabled=true;$('login').textContent='Signing in...';
+ let signedIn=false;
  try{
   const {data,error}=await supabaseClient.auth.signInWithPassword({email:ADMIN_EMAIL,password});
   if(error) throw error;
-  supabaseSession=data.session;
+  if(!data?.session?.user?.id)throw new Error('No administrator session was created.');
+  signedIn=true;
+  $('login').textContent='Loading saved guest list...';
+  if(!(await loadGuestList({admin:true})))throw new Error('The saved guest list could not load.');
+  adminSession=data.session;
   viewState='editing';activeAdminView='seating';$('password').value='';$('loginError').textContent='';
   refresh();
  }catch(error){
   console.error('Administrator login failed:',error);
-  $('loginError').textContent='Incorrect password or unable to sign in. Please try again.';
- }finally{$('login').disabled=false;$('login').textContent='Access Administrator Privileges'}
+  if(signedIn){
+   $('loginError').textContent='The saved guest list could not load. Please sign in again to retry.';
+   try{await supabaseClient.auth.signOut({scope:'local'});}catch(signOutError){console.error('Unable to end administrator session:',signOutError);}
+  }else{
+   $('loginError').textContent='Incorrect password or unable to sign in. Please try again.';
+  }
+ }finally{
+  loginInProgress=false;
+  $('login').disabled=false;$('login').textContent='Access Administrator Privileges';
+ }
+ if(signedIn&&!isAdmin())await loadGuestList();
 }
 $('login').onclick=login;$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-$('search').oninput=refresh;
+$('search').oninput=renderGuestSearch;
+$('retryGuestDirectory').onclick=()=>{
+ $('search').focus();
+ return loadGuestList();
+};
+$('guestSearchResults').addEventListener('click',event=>{
+ const button=event.target.closest('[data-find-table]');
+ if(button)focusGuestTable(Number(button.dataset.findTable));
+});
 
 $('selectAllUnassigned').onclick=()=>{const visible=unassigned().filter(matches);const all=visible.length>0&&visible.every(g=>selected.has(idKey(g)));visible.forEach(g=>all?selected.delete(idKey(g)):selected.add(idKey(g)));refresh()};
 $('clearMove').onclick=()=>{selected.clear();refresh()};
@@ -1119,47 +1389,191 @@ $('previewBtn').onclick=()=>{
 };
 $('directAdd').onclick=()=>{
  const result=parseBulk();if(result.error){$('addStatus').textContent=result.error;$('addStatus').className='statusline error';return}
- const rows=result.rows.map(g=>({...g,seat:true}));
- if(!showDuplicateConfirmation(rows))return;
+ showDuplicateConfirmation(result.rows);
 };
-// View Changes is a review step only. It does not commit the staged changes.
 $('saveExit').onclick=()=>{
+ if(!isEditing()||commitInProgress)return;
  selected.clear();showRemarks=false;
+ const changes=currentDraftSummary();
+ if(changes&&!Object.values(changes).some(entries=>entries.length)){
+  dirty=false;
+  reorderedTables.clear();
+ }
  viewState='savedAdmin';
- $('commitStatus').textContent='Review the staged changes below. They have not been permanently saved.';
+ const orderNotice=reorderedTables.size?' This draft includes changes to table order.':'';
+ setCommitStatus(dirty?'Your draft is ready to review.'+orderNotice:'There are no unsaved changes.');
  refresh();
 };
 $('returnToEditing').onclick=()=>{
+ if(viewState!=='savedAdmin'||commitInProgress||savedAwaitingExit)return;
  viewState='editing';activeAdminView='seating';selected.clear();refresh();
 };
-// In this standalone prototype, Save & Exit simulates a successful database commit.
-// The production implementation must replace this local assignment with one atomic Supabase transaction.
+
+function setCommitStatus(message,tone=''){
+ const status=$('commitStatus');
+ status.textContent=message;
+ status.className=tone?'statusline '+tone:'statusline';
+}
+
+function summarizeDraftChanges(baseline,draft,reorderedTableIds=[]){
+ const guestFields=['name','type','seat','r','party'];
+ const key=record=>String(record.id);
+ const guestLabel=({id,name})=>({id,name});
+ const guestAssignment=({id,name,t})=>({id,name,table:t});
+ const baselineGuests=new Map(baseline.guests.map(guest=>[key(guest),guest]));
+ const draftGuestIds=new Set(draft.guests.map(key));
+ const baselineTableIds=new Set(baseline.tables.map(key));
+ const draftTableIds=new Set(draft.tables.map(key));
+ const explicitlyReordered=new Set(Array.from(reorderedTableIds,String));
+
+ const addedGuests=[];
+ const movedGuests=[];
+ const updatedGuests=[];
+ for(const guest of draft.guests){
+  const previous=baselineGuests.get(key(guest));
+  if(!previous){
+   addedGuests.push(guestAssignment(guest));
+   continue;
+  }
+  if(previous.t!==guest.t){
+   movedGuests.push({...guestLabel(guest),fromTable:previous.t,toTable:guest.t});
+  }
+  const changes=guestFields.filter(field=>previous[field]!==guest[field])
+   .map(field=>({field,before:previous[field],after:guest[field]}));
+  if(changes.length)updatedGuests.push({...guestLabel(guest),changes});
+ }
+
+ const reorderedTables=[];
+ for(const table of draft.tables){
+  const tableId=key(table);
+  const existed=baselineTableIds.has(tableId);
+  if(!existed&&!explicitlyReordered.has(tableId))continue;
+  const before=existed?baseline.guests.filter(guest=>String(guest.t)===tableId):[];
+  const after=draft.guests.filter(guest=>String(guest.t)===tableId);
+  const beforeOrder=before.map(key);
+  const afterOrder=after.map(key);
+  const beforeIds=new Set(beforeOrder);
+  const afterIds=new Set(afterOrder);
+  // Detect changes in relative order independently of guest arrivals and departures.
+  const beforeSurvivors=beforeOrder.filter(id=>afterIds.has(id));
+  const afterSurvivors=afterOrder.filter(id=>beforeIds.has(id));
+  let orderChanged=beforeSurvivors.some((id,index)=>id!==afterSurvivors[index]);
+  if(!orderChanged&&explicitlyReordered.has(tableId)){
+   // Moved guests start in the saved array order. New guests are appended as their IDs are assigned.
+   const previousIds=baseline.guests.map(key).filter(id=>afterIds.has(id));
+   const newIds=afterOrder.filter(id=>!baselineGuests.has(id)).sort((a,b)=>Number(a)-Number(b));
+   const naturalOrder=previousIds.concat(newIds);
+   orderChanged=naturalOrder.some((id,index)=>id!==afterOrder[index]);
+  }
+  if(orderChanged){
+   reorderedTables.push({id:table.id,before:before.map(guestLabel),after:after.map(guestLabel)});
+  }
+ }
+
+ return {
+  addedGuests,
+  removedGuests:baseline.guests.filter(guest=>!draftGuestIds.has(key(guest))).map(guestAssignment),
+  movedGuests,
+  updatedGuests,
+  addedTables:draft.tables.filter(table=>!baselineTableIds.has(key(table))).map(table=>({...table})),
+  removedTables:baseline.tables.filter(table=>!draftTableIds.has(key(table))).map(table=>({...table})),
+  reorderedTables
+ };
+}
+
+function currentDraftSummary(){
+ return draftBaseline?summarizeDraftChanges(draftBaseline,{guests,tables:tableRecords},reorderedTables):null;
+}
+
+function updateReviewControls(){
+ const capacityError=viewState==='savedAdmin'&&dirty?getCapacityError():'';
+ const migrationRequired=committedSnapshot?.orderRevision===null;
+ const status=$('saveCapacityStatus'),save=$('saveAndExit'),summary=$('viewChangeSummary');
+ status.classList.toggle('hidden',!capacityError);
+ if(status.textContent!==capacityError)status.textContent=capacityError;
+ $('sharedOrderStatus').classList.toggle('hidden',!migrationRequired);
+ save.disabled=commitInProgress||Boolean(capacityError)||(dirty&&migrationRequired);
+ if(!commitInProgress)save.textContent=dirty?'Save & Exit':'Exit Administrator Mode';
+ summary.disabled=commitInProgress;
+ summary.classList.toggle('hidden',savedAwaitingExit);
+}
+
+function setCommitBusy(busy,message){
+ commitInProgress=busy;
+ updateReviewControls();
+ $('returnToEditing').disabled=busy;
+ $('discardChangesBtn').disabled=busy;
+ if(busy)$('saveAndExit').textContent=message;
+}
+
+async function exitAdmin(snapshot,notice){
+ const {error}=await supabaseClient.auth.signOut({scope:'local'});
+ if(error)throw error;
+ adminSession=null;
+ committedSnapshot=null;
+ draftBaseline=null;
+ savedAwaitingExit=false;
+ reorderedTables.clear();
+ dirty=false;remarkDirty=false;newIds.clear();selected.clear();showRemarks=false;
+ previewRows=[];pendingRows=[];dupNames=[];prototypeAddedTables=[];detailGuestId=null;
+ $('bulk').value='';
+ $('previewBox').classList.add('hidden');$('duplicateBox').classList.add('hidden');
+ $('previewBox').innerHTML='';$('duplicateBox').innerHTML='';$('addStatus').textContent='';
+ $('seatingUnassignedList').innerHTML='';$('guestDetailsPanel').innerHTML='';
+ showSeatingMoveStatus('');
+ $('floorLeft').innerHTML='';$('floorRight').innerHTML='';
+ $('modalRoot').innerHTML='';$('printRoot').innerHTML='';
+ viewState='public';
+ applyGuestList(publicSnapshot(snapshot));
+ setCommitStatus('');
+ refresh();
+ $('publicAdminStatus').textContent=notice;
+ const refreshed=await loadGuestList();
+ if(notice&&!refreshed)$('publicAdminStatus').textContent=notice+' The public directory could not refresh.';
+}
+
 $('saveAndExit').onclick=async()=>{
- const overCapacity=tables.map(n=>({n,count:seatCount(n)})).filter(x=>x.count>10);
- if(overCapacity.length){$('commitStatus').textContent='Cannot save yet. Reduce these tables to 10 seats or fewer: '+overCapacity.map(x=>'Table '+String(x.n).padStart(2,'0')+' ('+x.count+'/10)').join(', ')+'.';$('commitStatus').className='statusline error';return;}
- const button=$('saveAndExit');
- button.disabled=true;button.textContent='Saving...';
+ if(viewState!=='savedAdmin'||commitInProgress||!adminSession||!committedSnapshot)return;
+ const capacityError=dirty?getCapacityError():'';
+ if(capacityError){setCommitStatus(capacityError,'error');return;}
+ setCommitBusy(true,dirty?'Saving…':'Signing out…');
  try{
-  await saveGuestList();
-  dirty=false;remarkDirty=false;newIds.clear();selected.clear();showRemarks=false;
-  viewState='public';$('commitStatus').textContent='';
-  await supabaseClient.auth.signOut();supabaseSession=null;
-  refresh();
- }catch(error){
-  console.error('Unable to save guest list:',error);
-  $('commitStatus').textContent='Save failed: '+(error.message||'Please try again.');
-  $('commitStatus').className='statusline error';
- }finally{button.disabled=false;button.textContent='Save & Exit'}
+  if(dirty){
+   try{
+    await saveGuestList();
+   }catch(error){
+    console.error('Unable to confirm guest list save:',error);
+    setCommitStatus('Save could not be confirmed. '+(error.message||'Your draft is still open. Please try again.'),'error');
+    return;
+   }
+   dirty=false;savedAwaitingExit=true;
+   setCommitStatus('Guest list saved. Signing out…');
+   setCommitBusy(true,'Signing out…');
+   refresh();
+  }
+  try{
+   await exitAdmin({guests,tables:tableRecords},savedAwaitingExit?'Guest list saved.':'');
+  }catch(error){
+   console.error('Unable to exit administrator mode:',error);
+   setCommitStatus(savedAwaitingExit?'Guest list saved. Sign-out failed. Try Exit Administrator Mode again.':'Sign-out failed. Please try again.','error');
+  }
+ }finally{setCommitBusy(false);}
 };
-// Discard all staged changes since the last committed version.
+
 $('discardChangesBtn').onclick=()=>{
+ if(viewState!=='savedAdmin'||commitInProgress||savedAwaitingExit||!committedSnapshot)return;
  modal('Discard All Changes?',`<p>This will discard every change made since the last saved version and return the page to Public View.</p>`,
  `<button class="btn danger" id="confirmDiscard">Discard Changes</button><button class="btn secondary" id="cancelDiscard">Cancel</button>`);
- $('confirmDiscard').onclick=()=>{
-  guests=structuredClone(committed);dirty=false;remarkDirty=false;newIds.clear();selected.clear();showRemarks=false;prototypeAddedTables=[];tables=[...committedTableIds];tableRecords=structuredClone(committedTableRecords);LEFT_ROWS=buildSideRows(tables.filter(n=>n%2===0),'left');RIGHT_ROWS=buildSideRows(tables.filter(n=>n%2===1),'right');
-  viewState='public';$('modalRoot').innerHTML='';
-  supabaseClient.auth.signOut().then(()=>{supabaseSession=null;refresh()});
-
+ $('confirmDiscard').onclick=async()=>{
+  if(commitInProgress)return;
+  $('modalRoot').innerHTML='';
+  setCommitBusy(true,'Signing out…');
+  try{
+   await exitAdmin(committedSnapshot,'Draft discarded.');
+  }catch(error){
+   console.error('Unable to discard draft and sign out:',error);
+   setCommitStatus('Sign-out failed. Your draft is still open. Please try again.','error');
+  }finally{setCommitBusy(false);}
  };
  $('cancelDiscard').onclick=()=>$('modalRoot').innerHTML='';
 };
@@ -1167,37 +1581,41 @@ $('discardChangesBtn').onclick=()=>{
 let LEFT_ROWS=[[2,4,6],[8,10,12],[14,16,18],[20,null,null]];
 let RIGHT_ROWS=[[5,3,1],[11,9,7],[17,15,13],[null,21,19]];
 let prototypeAddedTables=[];
-function tableCardHTML(n){
+function tableCardHTML(n,editing=isEditing()){
  if(!n)return '<div aria-hidden="true"></div>';
- const rows=guests.filter(g=>g.t===n),seats=rows.filter(g=>g.seat).length,over=seats>10;
- const editing=isEditing(),allSelected=rows.length>0&&rows.every(g=>selected.has(idKey(g)));
+ const rows=guests.filter(g=>g.t===n),seats=rows.filter(g=>g.seat).length,capacity=tableCapacity(n),over=seats>capacity;
+ const allSelected=rows.length>0&&rows.every(g=>selected.has(idKey(g)));
  const locked=isTableLocked(n);
  return `<div class="seat-table ${over?'over-capacity':''} ${locked?'is-locked':''}" data-drop-table="${n}">
   <div class="seat-table-head"><span class="seat-table-title">TABLE ${String(n).padStart(2,'0')}</span>${editing?`<span class="table-head-controls"><button class="table-lock-button" type="button" data-lock-table="${n}" title="${locked?'Unlock':'Lock'} Table ${String(n).padStart(2,'0')}" aria-label="${locked?'Unlock':'Lock'} Table ${String(n).padStart(2,'0')}" ${floorLocks[sideForTable(n)]?'disabled':''}>${locked?'🔒':'🔓'}</button><button class="table-drag-handle" type="button" draggable="${locked?'false':'true'}" data-drag-table="${n}" title="Drag to swap this table's guest assignments" aria-label="Drag Table ${n} to swap assignments" ${locked?'disabled':''}>⠿</button></span>`:''}</div>
-  <div class="seat-count-line"><strong>${seats}/10 seats</strong> | ${rows.length}/10 guests</div>
+  <div class="seat-count-line"><strong>${seats}/${capacity} seats</strong> | ${rows.length} guests</div>
   ${editing?`<div class="seat-table-actions"><button type="button" class="btn secondary table-select-all-seat" data-table="${n}" ${rows.length===0||locked?'disabled':''}>${allSelected?'Deselect All':'Select All'}</button></div>`:''}
-  <div class="seat-guest-list">${rows.map(g=>`<div class="seat-guest ${editing&&selected.has(idKey(g))?'selected':''}" ${editing?`data-guest-row="${esc(g.id)}"`:''}>${editing?`<input type="checkbox" class="seat-pick" data-id="${esc(g.id)}" aria-label="Select ${esc(g.name)}" ${selected.has(idKey(g))?'checked':''} ${locked?'disabled':''}>`:''}<span class="seat-guest-name" ${editing&&!locked?`data-open-guest="${esc(g.id)}"`:''}>${esc(g.name)}</span>${editing?`<button class="guest-drag-handle" type="button" draggable="${locked?'false':'true'}" data-drag-guest="${esc(g.id)}" title="Drag guest or selected guests" aria-label="Drag ${esc(g.name)}" ${locked?'disabled':''}>⠿</button>`:''}</div>`).join('')||'<div class="seat-empty">No guests assigned</div>'}</div>
-  ${editing&&over?'<div class="seating-warning">Temporary capacity warning</div>':''}
+  <div class="seat-guest-list">${rows.map(g=>`<div class="seat-guest ${editing&&selected.has(idKey(g))?'selected':''}" ${editing?`data-guest-row="${esc(g.id)}"`:''}>${editing?`<input type="checkbox" class="seat-pick" data-id="${esc(g.id)}" aria-label="Select ${esc(g.name)}" ${selected.has(idKey(g))?'checked':''} ${locked?'disabled':''}>`:''}${editing&&!locked?`<button type="button" class="seat-guest-name" data-open-guest="${esc(g.id)}">${esc(g.name)}</button>`:`<span class="seat-guest-name">${esc(g.name)}</span>`}${editing?`<button class="guest-drag-handle" type="button" draggable="${locked?'false':'true'}" data-drag-guest="${esc(g.id)}" title="Drag guest or selected guests" aria-label="Drag ${esc(g.name)}" ${locked?'disabled':''}>⠿</button>`:''}</div>`).join('')||'<div class="seat-empty">No guests assigned</div>'}</div>
+  ${editing&&over?`<div class="seating-warning">Over capacity by ${seats-capacity}</div>`:''}
  </div>`;
 }
 function publicTableCardHTML(n){
  if(!n)return '<div aria-hidden="true"></div>';
- const rows=guests.filter(g=>g.t===n),seats=rows.filter(g=>g.seat).length;
- return `<div class="seat-table public-seat-table">
-  <div class="seat-table-head"><span class="seat-table-title">TABLE ${String(n).padStart(2,'0')}</span></div>
-  <div class="seat-count-line"><strong>${seats}/10 seats</strong> | ${rows.length}/10 guests</div>
-  <div class="seat-guest-list">${rows.map(g=>`<div class="seat-guest"><span class="seat-guest-name">${esc(g.name)}</span></div>`).join('')||'<div class="seat-empty">No guests assigned</div>'}</div>
+ const rows=guests.filter(g=>g.t===n);
+ const review=isAdmin();
+ const guestCount=`${rows.length} ${rows.length===1?'guest':'guests'}`;
+ const capacity=tableCapacity(n),seats=rows.filter(g=>g.seat).length;
+ const over=review&&seats>capacity;
+ const count=review?`<strong>${seats}/${capacity} seats</strong> | ${guestCount}`:guestCount;
+ const names=rows.map(g=>`<div class="seat-guest"><span class="seat-guest-name">${esc(g.name)}</span></div>`).join('');
+ const title=`Table ${String(n).padStart(2,'0')}`;
+ return `<div class="seat-table public-seat-table ${review?'':'public-directory-table'}${over?' over-capacity':''}" data-floor-table="${n}" role="group" aria-label="${title}">
+  <div class="seat-table-head"><span class="seat-table-title">${title}</span></div>
+  <div class="seat-count-line">${count}</div>
+  ${over?`<div class="seating-warning">Over capacity by ${seats-capacity}</div>`:''}
+   <div class="seat-guest-list">${names||'<div class="seat-empty">No guests assigned</div>'}</div>
  </div>`;
 }
 function renderPublicFloorplan(){
   const renderPublicSide=(rows,side)=>{
     const root=$(side==='left'?'floorLeftPublic':'floorRightPublic');
     root.innerHTML=rows.flat().map(publicTableCardHTML).join('');
-    [...root.children].forEach((el,i)=>{
-      const slot=i%3;
-      el.style.gridColumn=String((side==='left'?1:5)+slot);
-      el.style.gridRow=String(Math.floor(i/3)+1);
-    });
+     positionFloorCards(root,side);
   };
   renderPublicSide(LEFT_ROWS,'left');
   renderPublicSide(RIGHT_ROWS,'right');
@@ -1236,7 +1654,7 @@ function addPrototypeTable(number,side,rowsToAdd=[]){
  if(rowsToAdd.length){nextId+=rowsToAdd.length;nextParty+=new Set(rowsToAdd.map(g=>g.party)).size;}
  prototypeAddedTables.push(number);
  tables=Array.from(new Set([...tables,Number(number)])).sort((a,b)=>a-b);
- tableRecords.push({id:Number(number),table_name:'Table '+String(number).padStart(2,'0'),capacity:10});
+ tableRecords.push({id:Number(number),table_name:'Table '+String(number).padStart(2,'0'),capacity:MAX_TABLE_SEATS});
  markDirty();refresh();
 }
 function openAddTableModal(side){
@@ -1249,7 +1667,7 @@ function openAddTableModal(side){
   <textarea id="newTableGuestNames" rows="5" placeholder="One guest or party per line&#10;Example: Ahmad bin Ali&#10;Siti Aminah +2"></textarea>
   <div class="small" style="margin-top:5px">Use the same format as Add Guest. Leave empty to create an empty table.</div>
   <div id="newTableDuplicateWarning" class="small" style="margin-top:8px"></div>
-  <p class="add-table-prototype-note">Prototype only: table additions are temporary and are not saved to Supabase.</p>`,
+   <p class="small">New tables remain staged until you choose Save &amp; Exit.</p>`,
   `<button type="button" class="btn secondary" id="cancelAddTable">Cancel</button><button type="button" class="btn" id="confirmAddTable">＋ Add Table</button>`);
  $('cancelAddTable').onclick=()=>$('modalRoot').innerHTML='';
  $('confirmAddTable').onclick=()=>{
@@ -1323,7 +1741,7 @@ function renderSeating(){
   }
   if(!inserted)htmlRows.push(side==='left'?[addCard,'<div aria-hidden="true"></div>','<div aria-hidden="true"></div>']:['<div aria-hidden="true"></div>','<div aria-hidden="true"></div>',addCard]);
   root.innerHTML=htmlRows.map(row=>row.join('')).join('');
-  [...root.children].forEach((el,i)=>{el.style.gridColumn=String((i%3)+(side==='left'?1:5));el.style.gridRow=String(Math.floor(i/3)+1)});
+   positionFloorCards(root,side);
  };
  renderSide(LEFT_ROWS,'left');renderSide(RIGHT_ROWS,'right');
  const center=document.querySelector('#seatingWorkspace .floor-center');
@@ -1331,28 +1749,46 @@ function renderSeating(){
  applyFloorView();updateFloorLockControls();
  const ua=unassigned();$('seatingUnassignedCount').textContent=ua.length+' guests';
  const allUa=ua.length>0&&ua.every(g=>selected.has(idKey(g)));$('selectAllSeatingUnassigned').textContent=allUa?'Deselect All':'Select All';$('selectAllSeatingUnassigned').disabled=ua.length===0;
- $('deselectSelectedBtn').disabled=selected.size===0;
- const assignedSelected=guests.filter(g=>g.t!==null&&selected.has(idKey(g)));
- const unassignedSelected=ua.filter(g=>selected.has(idKey(g)));
- $('deleteSeatingSelectedBtn').disabled=assignedSelected.length===0;
- $('deleteUnassignedSelectedBtn').disabled=unassignedSelected.length===0;
- $('seatingUnassignedList').innerHTML=ua.map(g=>isEditing()?`<span class="unassigned-chip ${selected.has(idKey(g))?'selected':''}"><input type="checkbox" class="seat-pick" data-id="${esc(g.id)}" ${selected.has(idKey(g))?'checked':''}><span>${esc(g.name)}</span><button class="guest-drag-handle" type="button" draggable="true" data-drag-guest="${esc(g.id)}" title="Drag guest or selected guests">⠿</button></span>`:`<span class="unassigned-chip"><span>${esc(g.name)}</span></span>`).join('')||'<span class="small">No unassigned guests.</span>';
- const selectionStatus=$('seatingSelectionStatus');
- selectionStatus.textContent=selected.size?selected.size+' guest(s) selected':'No guests selected';
-  const selectionMirror=$('seatingSelectionStatusHidden');
-  if(selectionMirror){selectionMirror.textContent=selected.size?selected.size+' guest(s) selected':'No guests selected';selectionMirror.className='status '+(selected.size?'':'clean')}
- selectionStatus.className='status '+(selected.size?'':'clean');
- $('unassignSelectedBtn').disabled=!selected.size;
+  $('seatingUnassignedList').innerHTML=ua.map(g=>`<span class="unassigned-chip ${selected.has(idKey(g))?'selected':''}"><input type="checkbox" class="seat-pick" data-id="${esc(g.id)}" aria-label="Select ${esc(g.name)}" ${selected.has(idKey(g))?'checked':''}><button type="button" class="seat-guest-name" data-open-guest="${esc(g.id)}">${esc(g.name)}</button><button class="guest-drag-handle" type="button" draggable="true" data-drag-guest="${esc(g.id)}" title="Drag guest or selected guests" aria-label="Drag ${esc(g.name)}">⠿</button></span>`).join('')||'<span class="small">No unassigned guests.</span>';
+ renderGuestSelection();
  bindSeatingEvents();
  if(detailGuestId&&!guests.some(g=>idKey(g)===String(detailGuestId)))detailGuestId=null;
  renderGuestDetails();
 }
-function openGuestDetails(id){const next=String(id);detailGuestId=detailGuestId===next?null:next;renderGuestDetails();}
+function renderGuestSelection(){
+ const chosen=selectedGuests();
+ const count=chosen.length;
+ $('guestSelectionPanel').classList.toggle('hidden',!count);
+ $('seatingSelectionStatus').textContent=count?`${count} ${count===1?'guest':'guests'} selected`:'';
+ $('deselectSelectedBtn').disabled=!count;
+ $('deleteSeatingSelectedBtn').disabled=!count;
+ $('unassignSelectedBtn').disabled=!chosen.some(g=>g.t!==null);
+ if(count)setDetailsSidebarHidden(false);
+ updateMoveControls();
+}
+function openGuestDetails(id){
+ const nextId=String(id);
+ detailGuestId=detailGuestId===nextId?null:nextId;
+ if(detailGuestId)setDetailsSidebarHidden(false);
+ renderGuestDetails();
+ $('detailName')?.focus();
+}
 function renderGuestDetails(){
- const panel=$('guestDetailsPanel');if(!panel)return;
- const g=guests.find(x=>idKey(x)===String(detailGuestId));
- if(!g){panel.innerHTML='<h3>Guest Details</h3><div class="details-empty">Select a guest name to view or edit their details.</div>';return;}
- panel.innerHTML=`<h3>Guest Details</h3><div class="small">Edits remain staged until Save &amp; Exit.</div>
+ const panel=$('guestDetailsPanel');
+ const g=guests.find(guest=>idKey(guest)===detailGuestId);
+ const showDetails=!!g&&(g.t===null||!isTableLocked(g.t));
+ if(!showDetails)detailGuestId=null;
+ panel.classList.toggle('hidden',!showDetails);
+ $('seatingSidebar').classList.toggle('has-guest-tools',showDetails||selected.size>0);
+ document.querySelectorAll('#seatingWorkspace [data-open-guest]').forEach(button=>{
+  button.setAttribute('aria-controls',panel.id);
+  button.setAttribute('aria-expanded',String(button.dataset.openGuest===detailGuestId));
+ });
+ if(!showDetails){
+  panel.replaceChildren();
+  return;
+ }
+ panel.innerHTML=`<h3 id="guestDetailsHeading">Guest Details</h3><div class="small">Edits remain staged until Save &amp; Exit.</div>
   <div class="detail-field"><label for="detailName">FULL NAME</label><input id="detailName" value="${esc(g.name)}"></div>
   <div class="detail-field"><label for="detailType">GUEST TYPE</label><select id="detailType"><option value="Adult" ${g.type==='Adult'?'selected':''}>Adult</option><option value="Child" ${g.type==='Child'?'selected':''}>Child</option></select></div>
   <div class="detail-field"><label><input id="detailSeat" type="checkbox" ${g.seat?'checked':''}> Requires a seat</label></div>
@@ -1366,30 +1802,87 @@ function renderGuestDetails(){
  type.onchange=()=>{g.type=type.value;markDirty();refreshSeatingOnly()};
  seat.onchange=()=>{g.seat=seat.checked;markDirty();refreshSeatingOnly()};
  remarks.oninput=()=>{g.r=remarks.value;markDirty();refreshSeatingOnly()};
- $('closeGuestDetails').onclick=()=>{detailGuestId=null;renderGuestDetails()};
+ $('closeGuestDetails').onclick=()=>{
+  detailGuestId=null;
+  renderGuestDetails();
+  [...document.querySelectorAll('#seatingWorkspace [data-open-guest]')].find(button=>button.dataset.openGuest===idKey(g))?.focus();
+ };
 }
 function refreshSeatingOnly(){
  // Capture the active editor before rebuilding the seating view.
  const active=document.activeElement,id=active?.id,selectionStart=active?.selectionStart,selectionEnd=active?.selectionEnd;
  renderSeating();
+ renderGuestSearch();
  if(id&&$(id)){ $(id).focus();try{$(id).setSelectionRange(selectionStart,selectionEnd)}catch(e){} }
 }
-function moveGuestIds(ids,destination){
- const moving=guests.filter(g=>ids.includes(idKey(g)));
- if(moving.some(g=>g.t!==null&&isTableLocked(g.t))||(destination!==null&&isTableLocked(destination))){
-  $('commitStatus').textContent='This move is blocked because the source or destination table is locked.';$('commitStatus').className='statusline error';return false;
- }
- if(destination!==null){const incoming=moving.filter(g=>g.t!==destination&&g.seat).length;const projected=seatCount(destination)+incoming;
-  if(projected>25){$('commitStatus').textContent=`Cannot move these guests. Table ${String(destination).padStart(2,'0')} would exceed the temporary limit of 25 seats.`;$('commitStatus').className='statusline error';return false;}
- }
- moving.forEach(g=>g.t=destination);selected.clear();markDirty();render();renderSeating();return true;
+function updateMoveControls(){
+ const destination=$('moveGuestsDestination');
+ const chosen=destination.value;
+ const options=tables.filter(n=>!isTableLocked(n)).map(n=>`<option value="${n}">Table ${String(n).padStart(2,'0')} (${seatCount(n)}/${tableCapacity(n)} seats)</option>`);
+ destination.innerHTML=['<option value="">Choose a destination</option>',...options,'<option value="unassigned">Unassigned Guests</option>'].join('');
+ destination.value=chosen==='unassigned'||tables.some(n=>String(n)===chosen&&!isTableLocked(n))?chosen:'';
+ destination.disabled=selected.size===0;
+ $('moveGuestsSubmit').disabled=destination.disabled||!destination.value;
 }
-function swapTables(a,b){if(a===b)return;if(isTableLocked(a)||isTableLocked(b)){$('commitStatus').textContent='This table swap is blocked because one or both tables are locked.';$('commitStatus').className='statusline error';return;}guests.forEach(g=>{if(g.t===a)g.t=-999;if(g.t===b)g.t=a});guests.forEach(g=>{if(g.t===-999)g.t=b});selected.clear();markDirty();render();renderSeating();}
-function confirmDeleteGuests(guestRows, scopeLabel){
+function showSeatingMoveStatus(message,type=''){
+ const status=$('seatingMoveStatus');
+ status.className=`statusline seating-move-status ${type}`.trim();
+ status.textContent=message;
+}
+function moveGuestIds(ids,destination){
+ if(!isEditing()||!Array.isArray(ids))return false;
+ const moving=guests.filter(g=>ids.includes(idKey(g))&&g.t!==destination);
+ const label=destination===null?'Unassigned Guests':`Table ${String(destination).padStart(2,'0')}`;
+ if(!moving.length){
+  showSeatingMoveStatus(`The selected guests are already in ${label}.`,'warn');
+  return false;
+ }
+ if(destination!==null&&!tables.includes(destination)){
+  showSeatingMoveStatus('The destination table is no longer available.','error');
+  return false;
+ }
+ if(moving.some(g=>g.t!==null&&isTableLocked(g.t))||(destination!==null&&isTableLocked(destination))){
+  showSeatingMoveStatus('Unlock the source and destination tables to move these guests.','error');
+  return false;
+ }
+ const projected=destination===null?0:seatCount(destination)+moving.filter(g=>g.seat).length;
+ const temporaryLimit=Math.max(25,configuredTableCapacity(destination));
+ if(projected>temporaryLimit){
+  showSeatingMoveStatus(`${label} would exceed the temporary limit of ${temporaryLimit} seats.`,'error');
+  return false;
+ }
+ moving.forEach(g=>g.t=destination);
+ selected.clear();
+ markDirty();
+ render();
+ const summary=`Moved ${moving.length} ${moving.length===1?'guest':'guests'} to ${label}.`;
+ if(destination!==null&&projected>tableCapacity(destination)){
+  showSeatingMoveStatus(`${summary} Resolve the capacity warning before saving.`,'warn');
+ }else{
+  showSeatingMoveStatus(summary);
+ }
+ return true;
+}
+function swapTables(a,b){
+ if(!isEditing()||a===b||!tables.includes(a)||!tables.includes(b))return;
+ if(isTableLocked(a)||isTableLocked(b)){
+  showSeatingMoveStatus('Unlock both tables to swap assignments.','error');
+  return;
+ }
+ guests.forEach(g=>{
+  if(g.t===a)g.t=b;
+  else if(g.t===b)g.t=a;
+ });
+ selected.clear();
+ markDirty();
+ render();
+ showSeatingMoveStatus(`Swapped assignments for Table ${String(a).padStart(2,'0')} and Table ${String(b).padStart(2,'0')}.`);
+}
+function confirmDeleteGuests(guestRows){
  if(!guestRows.length)return;
  const ids=new Set(guestRows.map(g=>idKey(g)));
  const names=guestRows.map(g=>`<div class="small">${esc(g.name)}</div>`).join('');
- modal('Delete Selected Guests?',`<p class="small">The following ${guestRows.length} guest entr${guestRows.length===1?'y':'ies'} will be deleted from this editing session (${scopeLabel}).</p>${names}`,
+ modal('Delete Selected Guests?',`<p class="small">The following ${guestRows.length} guest entr${guestRows.length===1?'y':'ies'} will be deleted from this editing session.</p>${names}`,
   `<button class="btn danger" id="confirmDeleteSeatingGuests">Delete Selected</button><button class="btn secondary" id="cancelDeleteSeatingGuests">Cancel</button>`);
  $('confirmDeleteSeatingGuests').onclick=()=>{
   guests=guests.filter(g=>!ids.has(idKey(g)));
@@ -1398,46 +1891,164 @@ function confirmDeleteGuests(guestRows, scopeLabel){
  };
  $('cancelDeleteSeatingGuests').onclick=()=>$('modalRoot').innerHTML='';
 }
+function reorderGuestIds(ids,table,targetId,placement){
+ if(!isEditing()||!tables.includes(table)||isTableLocked(table))return false;
+
+ const rows=guests.filter(guest=>guest.t===table);
+ const draggedIds=new Set(ids);
+ const moving=rows.filter(guest=>draggedIds.has(idKey(guest)));
+ const remaining=rows.filter(guest=>!draggedIds.has(idKey(guest)));
+ const targetIndex=remaining.findIndex(guest=>idKey(guest)===targetId);
+ if(!moving.length||targetIndex<0)return false;
+
+ const insertAt=placement==='after'?targetIndex+1:targetIndex;
+ const ordered=[...remaining.slice(0,insertAt),...moving,...remaining.slice(insertAt)];
+ if(ordered.every((guest,index)=>guest===rows[index]))return false;
+
+ let rowIndex=0;
+ guests.forEach((guest,index)=>{
+  if(guest.t===table)guests[index]=ordered[rowIndex++];
+ });
+ markTableOrderDirty(table);
+ markDirty();
+ render();
+ showSeatingMoveStatus(`Updated name order at Table ${String(table).padStart(2,'0')}.`);
+ return true;
+}
+
+let seatingDrag=null;
+let seatingDropCue=null;
+
+function showSeatingDropCue(element,className){
+ if(seatingDropCue?.element===element&&seatingDropCue.className===className)return;
+ seatingDropCue?.element.classList.remove(seatingDropCue.className);
+ seatingDropCue=element?{element,className}:null;
+ if(seatingDropCue)element.classList.add(className);
+}
+
+function endSeatingDrag(){
+ seatingDrag=null;
+ showSeatingDropCue(null);
+}
+
+function startSeatingDrag(event,payload){
+ seatingDrag=payload;
+ event.dataTransfer.setData('text/plain','Wedding seating');
+ event.dataTransfer.effectAllowed='move';
+}
+
+function getSeatingDrop(event,card,drag){
+ const table=Number(card.dataset.dropTable);
+ if(!drag||isTableLocked(table))return null;
+ if(drag.kind==='table')return drag.table===table?null:{table};
+
+ if(drag.sourceTable===table&&event.target.closest('.seat-guest-list')){
+  const rows=[...card.querySelectorAll('[data-guest-row]')].filter(row=>!drag.ids.includes(row.dataset.guestRow));
+  if(!rows.length)return null;
+  const next=rows.find(row=>{
+   const rect=row.getBoundingClientRect();
+   return event.clientY<rect.top+rect.height/2;
+  });
+  const row=next||rows[rows.length-1];
+  return {table,row,placement:next?'before':'after'};
+ }
+
+ return drag.sourceTable!==table||drag.includesOtherTables?{table}:null;
+}
+
 function bindSeatingEvents(){
  document.querySelectorAll('[data-lock-table]').forEach(btn=>btn.onclick=()=>{
   const n=Number(btn.dataset.lockTable),side=sideForTable(n);if(floorLocks[side])return;
   floorLocks.tables[String(n)]=!floorLocks.tables[String(n)];if(floorLocks.tables[String(n)])guests.filter(g=>g.t===n).forEach(g=>selected.delete(idKey(g)));saveFloorLocks();renderSeating();
  });
- document.querySelectorAll('.seat-pick:not(:disabled)').forEach(el=>el.onchange=()=>{const id=String(el.dataset.id);el.checked?selected.add(id):selected.delete(id);renderSeating();});
- document.querySelectorAll('.table-select-all-seat:not(:disabled)').forEach(button=>button.onclick=()=>{const n=Number(button.dataset.table),rows=guests.filter(g=>g.t===n);const all=rows.length>0&&rows.every(g=>selected.has(idKey(g)));rows.forEach(g=>all?selected.delete(idKey(g)):selected.add(idKey(g)));renderSeating();});
- $('deleteSeatingSelectedBtn').onclick=()=>{
-  const assigned=guests.filter(g=>g.t!==null&&selected.has(idKey(g)));
-  confirmDeleteGuests(assigned,'assigned tables only');
- };
- $('deleteUnassignedSelectedBtn').onclick=()=>{
-  const unassignedOnly=guests.filter(g=>g.t===null&&selected.has(idKey(g)));
-  confirmDeleteGuests(unassignedOnly,'Unassigned Guests only');
- };
+ document.querySelectorAll('.seat-pick:not(:disabled)').forEach(el=>el.onchange=()=>{
+  const id=el.dataset.id;
+  el.checked?selected.add(id):selected.delete(id);
+  showSeatingMoveStatus('');
+  renderSeating();
+  [...document.querySelectorAll('.seat-pick:not(:disabled)')].find(box=>box.dataset.id===id)?.focus({preventScroll:true});
+ });
+ document.querySelectorAll('.table-select-all-seat:not(:disabled)').forEach(button=>button.onclick=()=>{
+  const table=button.dataset.table;
+  const rows=guests.filter(g=>g.t===Number(table));
+  const all=rows.every(g=>selected.has(idKey(g)));
+  rows.forEach(g=>all?selected.delete(idKey(g)):selected.add(idKey(g)));
+  showSeatingMoveStatus('');
+  renderSeating();
+  [...document.querySelectorAll('.table-select-all-seat:not(:disabled)')].find(control=>control.dataset.table===table)?.focus({preventScroll:true});
+ });
+ $('deleteSeatingSelectedBtn').onclick=()=>confirmDeleteGuests(selectedGuests());
  document.querySelectorAll('#seatingWorkspace [data-open-guest]').forEach(el=>el.onclick=()=>openGuestDetails(el.dataset.openGuest));
  document.querySelectorAll('[data-drag-guest][draggable="true"]').forEach(el=>{
-  el.ondragstart=e=>{const id=String(el.dataset.dragGuest);if(!selected.has(id)){selected.clear();selected.add(id)}const ids=selectedGuests().map(idKey);e.dataTransfer.setData('text/plain',JSON.stringify({kind:'guests',ids}));e.dataTransfer.effectAllowed='move';};
- });
- document.querySelectorAll('[data-drag-table][draggable="true"]').forEach(el=>el.ondragstart=e=>{e.dataTransfer.setData('text/plain',JSON.stringify({kind:'table',table:Number(el.dataset.dragTable)}));e.dataTransfer.effectAllowed='move'});
- document.querySelectorAll('[data-drop-table]').forEach(el=>{
-  el.ondragover=e=>{e.preventDefault();el.classList.add('drop-target')};el.ondragleave=()=>el.classList.remove('drop-target');
-  el.ondrop=e=>{e.preventDefault();el.classList.remove('drop-target');let payload;try{payload=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(_){return}
-   const target=Number(el.dataset.dropTable);
-   if(payload.kind==='table')swapTables(Number(payload.table),target);
-   else if(payload.kind==='guests')moveGuestIds(payload.ids,target);
+  el.ondragstart=event=>{
+   const id=el.dataset.dragGuest;
+   const guest=guests.find(row=>idKey(row)===id);
+   if(!guest)return;
+   const moving=selected.has(id)?selectedGuests():[guest];
+   startSeatingDrag(event,{
+    kind:'guests',ids:moving.map(idKey),sourceTable:guest.t,
+    includesOtherTables:moving.some(row=>row.t!==guest.t),
+   });
   };
  });
- document.querySelectorAll('#seatingUnassignedList [data-drag-guest]').forEach(el=>{});
- const ua=$('seatingUnassignedList');ua.ondragover=e=>e.preventDefault();ua.ondrop=e=>{e.preventDefault();let p;try{p=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(_){return}if(p.kind==='guests')moveGuestIds(p.ids,null)};
+ document.querySelectorAll('[data-drag-table][draggable="true"]').forEach(el=>{
+  el.ondragstart=event=>startSeatingDrag(event,{kind:'table',table:Number(el.dataset.dragTable)});
+ });
+ document.querySelectorAll('#seatingWorkspace [data-drop-table]').forEach(card=>{
+  card.ondragover=event=>{
+   const drop=getSeatingDrop(event,card,seatingDrag);
+   if(!drop){showSeatingDropCue(null);return;}
+   event.preventDefault();
+   event.dataTransfer.dropEffect='move';
+   showSeatingDropCue(drop.row||card,drop.row?'drop-'+drop.placement:'drop-target');
+  };
+  card.ondragleave=event=>{
+   if(!card.contains(event.relatedTarget)&&seatingDropCue&&card.contains(seatingDropCue.element))showSeatingDropCue(null);
+  };
+  card.ondrop=event=>{
+   const drag=seatingDrag;
+   const drop=getSeatingDrop(event,card,drag);
+   endSeatingDrag();
+   if(!drop)return;
+   event.preventDefault();
+   if(drop.row)reorderGuestIds(drag.ids,drop.table,drop.row.dataset.guestRow,drop.placement);
+   else if(drag.kind==='table')swapTables(drag.table,drop.table);
+   else moveGuestIds(drag.ids,drop.table);
+  };
+ });
+ const ua=$('seatingUnassignedList');
+ ua.ondragover=event=>{
+  if(seatingDrag?.kind==='guests'&&(seatingDrag.sourceTable!==null||seatingDrag.includesOtherTables))event.preventDefault();
+ };
+ ua.ondrop=event=>{
+  const drag=seatingDrag;
+  endSeatingDrag();
+  if(drag?.kind!=='guests')return;
+  event.preventDefault();
+  moveGuestIds(drag.ids,null);
+ };
 }
+$('seatingWorkspace').addEventListener('dragend',endSeatingDrag);
+$('moveGuestsDestination').onchange=()=>{$('moveGuestsSubmit').disabled=!$('moveGuestsDestination').value;};
+$('moveGuestsForm').onsubmit=event=>{
+ event.preventDefault();
+ const destination=$('moveGuestsDestination').value;
+ if(destination&&selected.size)moveGuestIds([...selected],destination==='unassigned'?null:Number(destination));
+};
 $('unassignSelectedBtn').onclick=unassignSelected;
 $('unassignSelectedOld').onclick=unassignSelected;
-$('deselectSelectedBtn').onclick=()=>{selected.clear();renderSeating()};
-$('selectAllSeatingUnassigned').onclick=()=>{const ua=unassigned(),all=ua.length>0&&ua.every(g=>selected.has(idKey(g)));ua.forEach(g=>all?selected.delete(idKey(g)):selected.add(idKey(g)));renderSeating()};
+$('deselectSelectedBtn').onclick=()=>{selected.clear();showSeatingMoveStatus('');renderSeating()};
+$('selectAllSeatingUnassigned').onclick=()=>{
+ const rows=unassigned();
+ const all=rows.length>0&&rows.every(g=>selected.has(idKey(g)));
+ rows.forEach(g=>all?selected.delete(idKey(g)):selected.add(idKey(g)));
+ showSeatingMoveStatus('');
+ renderSeating();
+};
 function setDetailsSidebarHidden(hidden){
  const layout=$('seatingLayout'),workspace=$('seatingWorkspace');
  layout.classList.toggle('sidebar-hidden',hidden);
  workspace.classList.toggle('sidebar-is-hidden',hidden);
- $('toggleDetailsSidebar').textContent='Hide Guest Details';
  $('toggleDetailsSidebar').setAttribute('aria-expanded',String(!hidden));
  $('showDetailsSidebar').setAttribute('aria-expanded',String(!hidden));
 }
@@ -1460,17 +2071,14 @@ $('toggleDetailsSidebar').onclick=()=>setDetailsSidebarHidden(true);
 $('deleteTablesSidebar').onclick=openDeleteTablesModal;
 $('showDetailsSidebar').onclick=()=>setDetailsSidebarHidden(false);
 
-// Load the saved guest directory on every page visit or browser refresh.
-setDirectoryStatus('loading','Loading guest directory');
-(async()=>{
- try{
-  await loadGuestList();
- }catch(error){
-  console.error('Unable to load guest directory:',error);
-  setDirectoryStatus('error','Unable to load guest directory: '+(error.message||'Please refresh and try again.'));
- }
-})();
+window.addEventListener('beforeunload',event=>{
+ if(!dirty)return;
+ event.preventDefault();
+ event.returnValue='';
+});
+
 refresh();
+loadGuestList();
 </script>
 </body>
 </html>
